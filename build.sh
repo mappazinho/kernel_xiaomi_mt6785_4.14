@@ -528,8 +528,8 @@ CLANG_TRIPLE=aarch64-linux-gnu-
 CROSS_COMPILE=aarch64-linux-gnu-
 AK3_DIR="$KERDEVDEP/anykernel"
 
-export KBUILD_BUILD_USER="${KBUILD_BUILD_USER:-Pox}"
-export KBUILD_BUILD_HOST="${KBUILD_BUILD_HOST:-Project}"
+export KBUILD_BUILD_USER="${KBUILD_BUILD_USER:-TXO_R}"
+export KBUILD_BUILD_HOST="${KBUILD_BUILD_HOST:-PoxKenrel}"
 
 clean_build() {
     log "Cleaning build outputs in $OUT_DIR ..."
@@ -616,7 +616,7 @@ prepare_config() {
     # shellcheck disable=SC2086
     make O="$OUT_DIR" ARCH="$ARCH" CC="$CC" \
         CLANG_TRIPLE="$CLANG_TRIPLE" CROSS_COMPILE="$CROSS_COMPILE" \
-        KBUILD_BUILD_USER=Pox KBUILD_BUILD_HOST=Project \
+        KBUILD_BUILD_USER=TXO_R KBUILD_BUILD_HOST=PoxKenrel \
         $EXTRA_FLAGS olddefconfig
     rm -f "$test_src"
 }
