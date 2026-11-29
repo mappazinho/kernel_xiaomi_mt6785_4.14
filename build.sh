@@ -604,7 +604,6 @@ prepare_config() {
         --enable SULTAN_NO_LOGS \
         --set-val CONSOLE_LOGLEVEL_DEFAULT 1 \
         --set-val MESSAGE_LOGLEVEL_DEFAULT 1 \
-        --disable SCHED_DEBUG \
         --disable TOUCHSCREEN_NVT_DEBUG_FS \
         --disable FORTIFY_SOURCE \
         --disable KTRACE
@@ -682,8 +681,7 @@ build_kernel() {
             --enable SULTAN_NO_LOGS \
             --set-val CONSOLE_LOGLEVEL_DEFAULT 1 \
             --set-val MESSAGE_LOGLEVEL_DEFAULT 1 \
-            --disable SCHED_DEBUG \
-            --disable TOUCHSCREEN_NVT_DEBUG_FS \
+                --disable TOUCHSCREEN_NVT_DEBUG_FS \
             --disable FORTIFY_SOURCE \
             --disable KTRACE
         # shellcheck disable=SC2086
