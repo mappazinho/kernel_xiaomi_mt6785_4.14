@@ -366,8 +366,8 @@ resolve_variant() {
     # Root flavor. Order matters: `folkpatch` is matched before `apatch` and
     # `sultan` before the generic APatch pattern so the right label wins.
     case "$branch" in
-        *folkpatch*)                  root="FolkPatch"; root_desc="FolkPatch";            defconfig="begonia_apatch_defconfig" ;;
-        *apatch*)                     root="APatch";   root_desc="APatch";                  defconfig="begonia_apatch_defconfig" ;;
+        *folkpatch*)                  root="FolkPatch"; root_desc="FolkPatch";            defconfig="begonia_user_defconfig" ;;
+        *apatch*)                     root="APatch";   root_desc="APatch";                  defconfig="begonia_user_defconfig" ;;
         *ksun*|*ksu-next*|*kernelsu*|*reksun*|*ksu*|*bakasu*) root="BakaSU"; root_desc="BakaSU"; defconfig="bakasu_defconfig" ;;
         *kaeru*)                      root="Kaeru";    root_desc="Kaeru Bootloader";            defconfig="begonia_user_defconfig" ;;
     esac
