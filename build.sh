@@ -467,8 +467,8 @@ LINUX_VERSION="4.14.$(grep -m1 '^SUBLEVEL =' "$ROOT_DIR/Makefile" | awk '{print 
 if [[ -n "${LOCALVERSION:-}" ]]; then
     CUSTOM_LOCALVERSION="$LOCALVERSION"
 else
-    # uname / linux banner: 4.14.357-Pox-4.14.357-<variant>
-    CUSTOM_LOCALVERSION="-Pox-${LINUX_VERSION}-${ROOT_FLAVOR}"
+    # uname / linux banner: 4.14.357-Pox (no repeated version numbers)
+    CUSTOM_LOCALVERSION="-Pox"
 fi
 EXTENDED_LOCALVERSION="${EXTENDED_LOCALVERSION:-$CUSTOM_LOCALVERSION}"
 
