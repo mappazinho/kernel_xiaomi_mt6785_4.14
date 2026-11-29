@@ -607,6 +607,7 @@ prepare_config() {
     # Apply the branded LOCALVERSION (4.14.357-Pox-<variant>)
     log "Setting CONFIG_LOCALVERSION=\"$CUSTOM_LOCALVERSION\" in .config"
     ./scripts/config --file "$OUT_DIR/.config" --set-str LOCALVERSION "$CUSTOM_LOCALVERSION"
+    ./scripts/config --file "$OUT_DIR/.config" --set-str POX_VARIANT "$ROOT_FLAVOR"
 
     # shellcheck disable=SC2086
     make O="$OUT_DIR" ARCH="$ARCH" CC="$CC" \
@@ -670,6 +671,7 @@ build_kernel() {
     else
         log "Reusing existing .config in $OUT_DIR"
         ./scripts/config --file "$OUT_DIR/.config" --set-str LOCALVERSION "$CUSTOM_LOCALVERSION"
+    ./scripts/config --file "$OUT_DIR/.config" --set-str POX_VARIANT "$ROOT_FLAVOR"
         ./scripts/config --file "$OUT_DIR/.config" \
             --enable SULTAN_DEBLOAT \
             --enable SULTAN_NO_LOGS \
