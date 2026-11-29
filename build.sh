@@ -962,38 +962,10 @@ PATCH_VBMETA_FLAG=auto;
 # import patching functions/variables - see for reference
 . tools/ak3-core.sh;
 
-## TWRP / Recovery UI Banner & Version Details
+## TWRP / Recovery UI Banner (simple)
 ui_print " ";
-ui_print " ============================================";
-ui_print "   ${kernel_name_upper} KERNEL ${KERNEL_VERSION} [${version_name_upper}]";
-ui_print " ============================================";
-ui_print "  * Kernel       : ${KERNEL_NAME}            ";
-ui_print "  * Version      : ${KERNEL_VERSION}         ";
-ui_print "  * Version Name : ${VERSION_NAME} (${BRANCH_DESC})";
-ui_print "  * Branch       : ${GIT_BRANCH}             ";
-ui_print "  * Commit ID    : ${COMMIT_HASH}            ";
-ui_print "  * Device       : ${DEVICE_NAME} (${DEVICE_CODENAME})";
-ui_print "  * Maintainer   : ${MAINTAINER}             ";
-ui_print "  * Motto        : We aim for stability,     ";
-ui_print "                   not for anything else.    ";
-ui_print "  * Linux Ver    : $kver                     ";
-ui_print "  * Build Date   : $COMMIT_DATE              ";
-ui_print "  * Toolchain    : $toolchain_ver            ";
-ui_print "  * Features     : APatch / KernelPatch ready";
-ui_print "  * Crypto Engine: ARMv8 CE & NEON Accelerated";
-ui_print "  * Mem Engine   : iOS-Style On-Demand ZRAM  ";
-ui_print "  * Game Engine  : Zero Frame-Drop Gaming Mode";
-ui_print "  * Display Mode : iOS D65 & Sunlight HBM Overdrive";
-ui_print "  * Perf Mode    : Tri-State Auto-Trigger Engine";
-ui_print " --------------------------------------------";
-ui_print "  LATEST COMMIT:";
-ui_print "  $COMMIT_SUBJECT";
-ui_print " --------------------------------------------";
-ui_print "  CHANGELOG (Recent Changes):";
-AK_EOF
-    printf '%b' "$changelog_ui" >> "$stage/anykernel.sh"
-    cat << AK_EOF >> "$stage/anykernel.sh"
-ui_print " ============================================";
+ui_print " Pox ${LINUX_VERSION} - ${VERSION_NAME}";
+ui_print " ${COMMIT_HASH} | ${DEVICE_CODENAME}";
 ui_print " ";
 
 ## AnyKernel file attributes
@@ -1358,32 +1330,7 @@ RC_EOF
     fi
 fi
 
-ui_print " [*] [3/4] Repacking boot image with ${KERNEL_NAME} ${VERSION_NAME} (${KERNEL_VERSION})...";
-ui_print "     - Linux kernel: v$kver (MT6785 / Helio G90T)";
-ui_print "     - Low-battery call reboot fix: active";
-ui_print "     - Smart Battery Guard: Direct-Power Bypass & 39C Thermal Protection";
-ui_print "     - Hardware Bypass Control: /proc/perfmgr/battery_bypass (0644)";
-ui_print "     - Hardware 240Hz Touch Gaming Mode: zero-debounce sampling active";
-ui_print "     - Hardware Double-Tap to Wake: /proc/perfmgr/dt2w & /sys/android_touch";
-ui_print "     - MediaTek Task-Turbo: UI RenderThread, Binder & BigCore boost";
-ui_print "     - Hardware Vibrator: unlocked 3.3V range & /proc/perfmgr/vibrator_strength";
-ui_print "     - Deep Sleep Wakelock Filter: parasitic network wakelocks blocked";
-ui_print "     - Fast Charge Boost: 1.5A PC USB & 2.0A non-std charger boost active";
-ui_print "     - Hi-Fi Sound & Mic: MT6359 +8dB headphone & +18dB mic analog gain";
-ui_print "     - Dynamic Fsync Engine: micro-stutter elimination active";
-ui_print "     - Network & Wi-Fi Engine: TCP Fast Open & Wi-Fi SetCAM zero-jitter active";
-ui_print "     - EAS Schedutil & Fork: 32% capacity margin & child_runs_first active";
-ui_print "     - Flash Storage Queue: rq_affinity=2, iostats=0 & nomerges tuning";
-ui_print "     - LiquidCool Gaming Thermal: 1200mW CPU & 1000mW GPU floor lock";
-ui_print "     - Storage I/O: BFQ hierarchical scheduler & 512KB readahead active";
-ui_print "     - Cinema Camera Engine: 4K 60FPS unlocked & Sony S-Log3 active";
-ui_print "     - APatch / KernelPatch KALLSYMS: enabled";
-ui_print "     - iOS-Style Compressed Memory: ZSTD ZRAM, 24MB cushion, vfs=50";
-ui_print "     - True Tone Display Engine: Calibrated D65 Liquid Retina reference active";
-ui_print "     - Video Anti-Lag Engine: VDEC/VENC clock floor & LP4-2100 DDR active";
-ui_print "     - Zero Frame-Drop Gaming Mode: active on ROM Performance toggle";
-ui_print "     - FPSGO Ultra-Rescue + Mali-G76 MC4 Touch Boost: enabled";
-ui_print "     - Universal USB OTG: DACs, controllers, serial & ethernet active";
+ui_print " [*] Writing kernel...";
 write_boot;
 
 ## Auto-flash the bundled ${ROOT_LABEL:-root package} after the kernel is written.
