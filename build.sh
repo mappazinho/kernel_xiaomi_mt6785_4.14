@@ -463,21 +463,20 @@ kernel_variant_tag() {
 
 # Derive dynamic localversion string: Pox + variant. LOCALVERSION still wins
 # when a one-off build needs a fully custom suffix.
+LINUX_VERSION="4.14.$(grep -m1 '^SUBLEVEL =' "$ROOT_DIR/Makefile" | awk '{print $3}')"
 if [[ -n "${LOCALVERSION:-}" ]]; then
     CUSTOM_LOCALVERSION="$LOCALVERSION"
 else
-    CUSTOM_LOCALVERSION="-Pox"
+    # uname / linux banner: 4.14.357-Pox-4.14.357-<variant>
+    CUSTOM_LOCALVERSION="-Pox-${LINUX_VERSION}-${ROOT_FLAVOR}"
 fi
 EXTENDED_LOCALVERSION="${EXTENDED_LOCALVERSION:-$CUSTOM_LOCALVERSION}"
-LINUX_VERSION="4.14.$(grep -m1 '^SUBLEVEL =' "$ROOT_DIR/Makefile" | awk '{print $3}')"
 
-# Package zip base name: name, version, edition, device
+# Flashable zip name: Pox-<root variant>-<commit>-<date+time>.zip
 if [[ -n "${PACKAGE_NAME:-}" ]]; then
     ZIP_BASE="$PACKAGE_NAME"
-elif [[ "$KERNEL_NAME" == *"$DEVICE_CODENAME"* ]]; then
-    ZIP_BASE="${KERNEL_NAME}-${KERNEL_VERSION}-${VERSION_NAME}-${COMMIT_HASH}"
 else
-    ZIP_BASE="${KERNEL_NAME}-${KERNEL_VERSION}-${VERSION_NAME}-${COMMIT_HASH}-${DEVICE_CODENAME}"
+    ZIP_BASE="Pox-${ROOT_FLAVOR}-${COMMIT_HASH}-${DATE}"
 fi
 
 # Report the toolchain that is actually in kerdevdep (brand + LLVM version)
@@ -526,7 +525,7 @@ CROSS_COMPILE=aarch64-linux-gnu-
 AK3_DIR="$KERDEVDEP/anykernel"
 
 export KBUILD_BUILD_USER="${KBUILD_BUILD_USER:-Pox}"
-export KBUILD_BUILD_HOST="${KBUILD_BUILD_HOST:-Poxproject}"
+export KBUILD_BUILD_HOST="${KBUILD_BUILD_HOST:-Project}"
 
 clean_build() {
     log "Cleaning build outputs in $OUT_DIR ..."
@@ -612,6 +611,7 @@ prepare_config() {
     # shellcheck disable=SC2086
     make O="$OUT_DIR" ARCH="$ARCH" CC="$CC" \
         CLANG_TRIPLE="$CLANG_TRIPLE" CROSS_COMPILE="$CROSS_COMPILE" \
+        KBUILD_BUILD_USER=Pox KBUILD_BUILD_HOST=Project \
         $EXTRA_FLAGS olddefconfig
     rm -f "$test_src"
 }
@@ -634,7 +634,7 @@ run_menuconfig() {
 build_kernel() {
     log "================================================="
     log "Building $KERNEL_NAME"
-    log "Version:      $KERNEL_VERSION"
+    log "Version:      $LINUX_VERSION"
     log "Version Name: $VERSION_NAME ($BRANCH_DESC)"
     log "Branch:       $GIT_BRANCH"
     log "Commit ID:    $COMMIT_HASH"
@@ -928,7 +928,7 @@ package_zip() {
 
 ## AnyKernel setup
 properties() { '
-kernel.string=${KERNEL_NAME} ${KERNEL_VERSION} [${VERSION_NAME}] (${COMMIT_HASH}) by ${MAINTAINER} for ${DEVICE_NAME} (${DEVICE_CODENAME})
+kernel.string=Pox-${LINUX_VERSION}
 do.devicecheck=1
 do.modules=0
 do.systemless=0
