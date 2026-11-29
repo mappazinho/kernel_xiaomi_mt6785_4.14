@@ -210,6 +210,18 @@ jobs:
           done
           echo "link=${link}" >> "$GITHUB_OUTPUT"
           echo "Gofile: ${link}"
+          # surface the Gofile link as an Actions annotation + job summary
+          if [[ -n "${link}" ]]; then
+            echo "::notice title=Gofile download::${link}"
+            if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+              printf '### Gofile\n%s\n' "${link}" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          else
+            echo "::warning title=Gofile::No download page returned; see flashable zip artifact."
+            if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+              printf '### Gofile\nNo download page returned; see flashable zip artifact.\n' >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
 
       # One Telegram message per build: the flashable zip itself plus a
       # caption carrying the Gofile link, the Actions run URL and the last
