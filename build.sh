@@ -606,6 +606,7 @@ prepare_config() {
         --set-val MESSAGE_LOGLEVEL_DEFAULT 1 \
         --disable SCHED_DEBUG \
         --disable TOUCHSCREEN_NVT_DEBUG_FS \
+        --disable FORTIFY_SOURCE \
         --disable KTRACE
 
     # Apply the branded LOCALVERSION (4.14.357-Pox-<variant>)
@@ -683,6 +684,7 @@ build_kernel() {
             --set-val MESSAGE_LOGLEVEL_DEFAULT 1 \
             --disable SCHED_DEBUG \
             --disable TOUCHSCREEN_NVT_DEBUG_FS \
+            --disable FORTIFY_SOURCE \
             --disable KTRACE
         # shellcheck disable=SC2086
         make O="$OUT_DIR" ARCH="$ARCH" CC="$bcc" \
