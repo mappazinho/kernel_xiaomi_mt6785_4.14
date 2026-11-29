@@ -419,8 +419,8 @@ else
     DEFAULT_DEFCONFIG="begonia_user_defconfig"
 fi
 
-# Pox-only branding: no Onyx/Granite/FolkPatch edition strings.
-VERSION_NAME="Pox"
+# Version name follows the selected root variant; maintainer is Pox only.
+VERSION_NAME="$ROOT_FLAVOR"
 BRANCH_DESC=""
 
 # Apply the selected variant before resolving the defconfig: the patch is what
