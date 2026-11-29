@@ -109,16 +109,17 @@ jobs:
               -H "Authorization: Bearer ${GOFILE_TOKEN}" \
               "https://api.gofile.io/contents/createFolder" \
               -d "parentFolderId=${root}" -d "folderName=${name}" || true)"
-            folder="$(printf '%s' "$resp" | jq -r '.data.code // empty')"
-            [[ -n "$folder" ]] && break
+            folder="$(printf '%s' "$resp" | jq -r '.data.id // empty')"
+            code="$(printf '%s' "$resp" | jq -r '.data.code // empty')"
+            [[ -n "$folder" && -n "$code" ]] && break
             echo "::warning::Gofile createFolder attempt ${attempt}/3 failed: ${resp}"
             sleep 10
           done
-          if [[ -n "${folder:-}" ]]; then
+          if [[ -n "${folder:-}" && -n "${code:-}" ]]; then
             echo "folder=${folder}" >> "$GITHUB_OUTPUT"
-            echo "link=https://gofile.io/d/${folder}" >> "$GITHUB_OUTPUT"
-            echo "::notice title=Gofile folder::https://gofile.io/d/${folder}"
-            printf '### Gofile folder (root=all)\nhttps://gofile.io/d/%s\n' "${folder}" >> "$GITHUB_STEP_SUMMARY"
+            echo "link=https://gofile.io/d/${code}" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Gofile folder::https://gofile.io/d/${code}"
+            printf '### Gofile folder (root=all)\nhttps://gofile.io/d/%s\n' "${code}" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "::warning::Gofile folder creation failed; zips upload to root."
           fi
