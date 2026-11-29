@@ -43,6 +43,8 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       matrix: ${{ steps.gen.outputs.matrix }}
+      gofile_folder: ${{ steps.gofolder.outputs.folder }}
+      gofile_folder_link: ${{ steps.gofolder.outputs.link }}
     steps:
       - name: Compute combinations
         id: gen
@@ -79,6 +81,40 @@ jobs:
               f.write(f"matrix={out}\n")
           '
 
+      - name: Create shared Gofile folder for root=all
+        id: gofolder
+        if: ${{ inputs.root == 'all' && github.event_name != 'pull_request' }}
+        continue-on-error: true
+        env:
+          GOFILE_TOKEN: ${{ secrets.GOFILE_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [[ -z "${GOFILE_TOKEN:-}" ]]; then
+            echo "::warning::GOFILE_TOKEN not set; zips will upload to Gofile root."
+            exit 0
+          fi
+          name="kernel-all-${GITHUB_RUN_ID}-${GITHUB_SHA:0:7}"
+          server="$(curl -fsSL https://api.gofile.io/servers | jq -r '.data.servers[0].name // empty')"
+          [[ -n "$server" ]] || server="store1"
+          resp=""
+          for attempt in 1 2 3; do
+            resp="$(curl -fsSL --retry 2 -X POST \
+              "https://${server}.gofile.io/contents/createfolder" \
+              -F "token=${GOFILE_TOKEN}" -F "folderName=${name}" || true)"
+            folder="$(printf '%s' "$resp" | jq -r '.data.code // empty')"
+            [[ -n "$folder" ]] && break
+            echo "::warning::Gofile createfolder attempt ${attempt}/3 failed: ${resp}"
+            sleep 10
+          done
+          if [[ -n "${folder:-}" ]]; then
+            echo "folder=${folder}" >> "$GITHUB_OUTPUT"
+            echo "link=https://gofile.io/d/${folder}" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Gofile folder::https://gofile.io/d/${folder}"
+            printf '### Gofile folder (root=all)\nhttps://gofile.io/d/%s\n' "${folder}" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::Gofile folder creation failed; zips upload to root."
+          fi
+
   build:
     name: ${{ matrix.id }}
     needs: matrix-prep
@@ -93,6 +129,8 @@ jobs:
       TC_ROOT: ${{ github.workspace }}/toolchains
       OUT_DIR: out
       TRB_CLANG_VER: TheRagingBeast TRB Clang 18.0.0 (17092023)
+      GOFILE_FOLDER_ID: ${{ needs.matrix-prep.outputs.gofile_folder }}
+      GOFILE_FOLDER_LINK: ${{ needs.matrix-prep.outputs.gofile_folder_link }}
 
     steps:
       - name: Checkout
@@ -198,6 +236,9 @@ jobs:
           if [[ -n "${GOFILE_TOKEN:-}" ]]; then
             args+=(-F "token=${GOFILE_TOKEN}")
           fi
+          if [[ -n "${GOFILE_FOLDER_ID:-}" ]]; then
+            args+=(-F "folderId=${GOFILE_FOLDER_ID}")
+          fi
           server="$(curl -fsSL https://api.gofile.io/servers | jq -r '.data.servers[0].name // empty')"
           [[ -n "$server" ]] || server="store1"
           link=""
@@ -215,6 +256,9 @@ jobs:
             echo "::notice title=Gofile download::${link}"
             if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
               printf '### Gofile\n%s\n' "${link}" >> "$GITHUB_STEP_SUMMARY"
+              if [[ -n "${GOFILE_FOLDER_LINK:-}" ]]; then
+                printf 'All-variant folder: %s\n' "${GOFILE_FOLDER_LINK}" >> "$GITHUB_STEP_SUMMARY"
+              fi
             fi
           else
             echo "::warning title=Gofile::No download page returned; see flashable zip artifact."
