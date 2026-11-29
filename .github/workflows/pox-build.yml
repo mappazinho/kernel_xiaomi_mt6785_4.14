@@ -139,6 +139,9 @@ jobs:
       TRB_CLANG_VER: TheRagingBeast TRB Clang 18.0.0 (17092023)
       GOFILE_FOLDER_ID: ${{ needs.matrix-prep.outputs.gofile_folder }}
       GOFILE_FOLDER_LINK: ${{ needs.matrix-prep.outputs.gofile_folder_link }}
+      # Account token only for root=all shared folder; single-variant builds
+      # upload anonymously to a temporary guest account/folder.
+      GOFILE_TOKEN: ${{ inputs.root == 'all' && secrets.GOFILE_TOKEN || '' }}
 
     steps:
       - name: Checkout
@@ -237,7 +240,7 @@ jobs:
         if: github.event_name != 'pull_request'
         continue-on-error: true
         env:
-          GOFILE_TOKEN: ${{ secrets.GOFILE_TOKEN }}
+          GOFILE_TOKEN: ${{ inputs.root == 'all' && secrets.GOFILE_TOKEN || '' }}
         run: |
           set -euo pipefail
           args=(-F "file=@${ZIP_PATH};type=application/zip")
