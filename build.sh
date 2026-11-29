@@ -25,7 +25,7 @@ KERNEL_NAME="${KERNEL_NAME:-Pox}"
 KERNEL_VERSION="${KERNEL_VERSION:-2.0}"
 DEVICE_NAME="${DEVICE_NAME:-Redmi Note 8 Pro}"
 DEVICE_CODENAME="${DEVICE_CODENAME:-begonia}"
-MAINTAINER="${MAINTAINER:-TXO R (Pox Project)}"
+MAINTAINER="${MAINTAINER:-Pox}"
 DEFCONFIG="${DEFCONFIG:-}"
 
 # Bundled root packages for KernelPatch-based variants. Each release asset is
@@ -418,6 +418,10 @@ else
     BRANCH_DESC="${BRANCH_DESC:-Custom Edition}"
     DEFAULT_DEFCONFIG="begonia_user_defconfig"
 fi
+
+# Pox-only branding: no Onyx/Granite/FolkPatch edition strings.
+VERSION_NAME="Pox"
+BRANCH_DESC=""
 
 # Apply the selected variant before resolving the defconfig: the patch is what
 # adds root-specific defconfigs (begonia_apatch_defconfig, bakasu_defconfig).
