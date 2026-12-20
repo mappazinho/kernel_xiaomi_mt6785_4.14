@@ -131,6 +131,6 @@ config BEGONIA_GPU_OC
 	default n
 	help
 	  The MT6785T (Helio G90T) segment uses the whole GPU table up to OPP 0
-	  (900 MHz, the G95 top) and caps it by poxa.gpu_oc: 0 = OPP 15 (806 MHz,
+	  (900 MHz, the G95 top) and caps it by ultima.gpu_oc: 0 = OPP 15 (806 MHz,
 	  stock), 1 = OPP 12 (850 MHz), 2 = OPP 0 (900 MHz). Set it on the cmdline
-	  or in /sys/module/poxa/parameters/gpu_oc. This only makes 1 the boot default.
+	  or in /sys/module/ultima/parameters/gpu_oc. This only makes 1 the boot default.

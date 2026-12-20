@@ -14,8 +14,8 @@ if [ "$CAT" = all ] || [ "$CAT" = cpu ]; then
 fi
 if [ "$CAT" = all ] || [ "$CAT" = gpu ]; then
 	grep -E "g_cur_opp_freq|gpu_loading" /proc/gpufreq/gpufreq_var_dump 2>/dev/null
-	[ -e /sys/module/poxa/parameters/gpu_oc ] && echo "gpuoc $(cat /sys/module/poxa/parameters/gpu_oc)"
-	[ -e /sys/module/poxa/parameters/gpu_save ] && echo "gpusave $(cat /sys/module/poxa/parameters/gpu_save)"
+	[ -e /sys/module/ultima/parameters/gpu_oc ] && echo "gpuoc $(cat /sys/module/ultima/parameters/gpu_oc)"
+	[ -e /sys/module/ultima/parameters/gpu_save ] && echo "gpusave $(cat /sys/module/ultima/parameters/gpu_save)"
 	t=$(stat -c %Y $D/oc_trial 2>/dev/null) && [ $(($(date +%s) - t)) -ge 120 ] && rm -f $D/oc_trial
 fi
 if [ "$CAT" = all ] || [ "$CAT" = bat ]; then

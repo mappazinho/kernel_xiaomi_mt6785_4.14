@@ -34,25 +34,27 @@ body {
 .ascii-field u { color:#D8D8D8; text-decoration:none; }
 header {
   position:relative; margin:0 -14px 16px;
-  padding:calc(16px + env(safe-area-inset-top)) 14px 14px;
+  padding:calc(12px + env(safe-area-inset-top)) 14px 16px;
   border-bottom:1px solid var(--line);
   background:var(--bg); overflow:hidden;
-  display:flex; align-items:flex-end; justify-content:space-between; gap:10px;
-  min-height:92px;
+  display:flex; align-items:stretch; justify-content:space-between; gap:10px;
+  min-height:116px;
 }
 header::after {
   content:''; position:absolute; inset:0; pointer-events:none;
-  background:linear-gradient(90deg, rgba(5,5,5,.96) 0%, rgba(5,5,5,.82) 42%, rgba(5,5,5,.25) 75%, rgba(5,5,5,.55) 100%);
+  background:linear-gradient(90deg, rgba(5,5,5,.96) 0%, rgba(5,5,5,.80) 40%, rgba(5,5,5,.15) 72%, rgba(5,5,5,.35) 100%);
 }
 header > *:not(.ascii-field) { position:relative; z-index:1; }
 .brand { display:flex; flex-direction:column; gap:3px; line-height:1; }
+header .brand { align-self:flex-end; }
+.hero .brand { align-self:flex-start; }
 .brand .tag { font:400 10px/1 var(--mono); letter-spacing:.18em; text-transform:uppercase; color:var(--mut); }
 .brand .name { font:700 26px/.95 var(--mono); letter-spacing:.14em; color:var(--fg); text-transform:uppercase; }
-.lang { position:relative; display:flex; align-items:center; gap:5px; color:var(--soft); min-width:0; }
+.lang { position:relative; display:flex; align-items:center; gap:5px; color:var(--soft); min-width:0; align-self:flex-start; }
 .lang svg { flex:none; width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:1.6; }
 .lang select {
-  field-sizing:content; width:auto; max-width:118px; min-height:36px;
-  background:rgba(12,12,12,.85); border:1px solid var(--line); border-radius:4px;
+  field-sizing:content; width:auto; max-width:118px; min-height:32px;
+  background:rgba(5,5,5,.88); border:1px solid var(--line); border-radius:4px;
   color:var(--soft); padding:4px 8px; font:400 11px var(--mono);
 }
 .lang option { background:#0C0C0C; color:var(--fg); }
@@ -176,7 +178,7 @@ nav .thumb { border-radius:4px; }
 .thumb.go { transition:transform .26s var(--out), width .26s var(--out), height .26s var(--out); }
 button { transition:transform .14s var(--out), color .18s, background .18s; cursor:pointer; }
 button:active:not(:disabled) { transform:scale(.96); transition-duration:.06s; }
-#oc_d, #chg_d, #f18_d, #fl_d, #pf_d, #ufs_d, #oc_held, #oc_low, #er_d, #bt_d, #g_fixed, #g_adapt, .unstable, .confirm, .test, #app_pick, #app_edit, #app_d { animation:drop .2s var(--out); }
+#oc_d, #chg_d, #f18_d, #fl_d, #pf_d, #ufs_d, #oc_held, #oc_low, #bt_d, #g_fixed, #g_adapt, .unstable, .confirm, .test, #app_pick, #app_edit, #app_d { animation:drop .2s var(--out); }
 .seg.two { grid-template-columns:1fr 1fr; }
 .seg.four { grid-template-columns:repeat(4,1fr); margin:0 0 12px; background:var(--card); }
 .seg.four button { text-transform:uppercase; font-size:10.5px; letter-spacing:.06em; min-width:0; }
@@ -468,26 +470,6 @@ label { cursor:pointer; }
     </div>
     <div class="na">The power modes need a newer kernel.</div>
   </div>
-
-  <div class="card" id="c_erofs_kthread">
-    <div class="ctl">
-      <div class="row">
-        <div class="grow">
-          <span class="st" id="er_t">EROFS decompression threads</span>
-          <button class="info" id="er_i" aria-label="About the EROFS decompression threads" aria-expanded="false" aria-controls="er_d"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
-        </div>
-      </div>
-      <div class="d">Unpacks system files on their own high-priority threads, so apps may open a little faster.</div>
-      <div class="d hide" id="er_d">
-        • Off is the safe choice. The phone still unpacks these files, just the normal way.<br>
-        • With a worn battery, the threads can freeze the phone at low charge.<br>
-        • If the phone freezes or is forced to restart while they're on, the manager turns them off at the next boot.</div>
-      <div class="seg two" id="er_seg" role="radiogroup" aria-labelledby="er_t">
-        <button role="radio" data-v="0">Off</button><button role="radio" data-v="1">On</button>
-      </div>
-    </div>
-    <div class="na">This switch needs a newer kernel.</div>
-  </div>
   </div>
 
   <div class="group hide" id="g_set_gpu" role="tabpanel" aria-labelledby="gt_set_gpu">
@@ -750,10 +732,10 @@ label { cursor:pointer; }
 const MOD = '/data/adb/modules/poxasuzaku';
 const PST = MOD + '/bin/pstool';
 const D = '/data/adb/poxa';
-const P = '/sys/module/poxa/parameters';
+const P = '/sys/module/ultima/parameters';
 const DEMO = typeof ksu === 'undefined';
-const DEF = { profile: '1', gpu_oc: '0', ps_mode: '0', ps_fixed_near: '160', ps_fixed_far: '148', ps_near_margin: '25', ps_far_margin: '12', ps_floor: '0', ps_min: '0', ps_max: '0', chg_ext: '0', force_18w: '0', freeze_log: '0', erofs_kthread: '0', bat_throttle: '1', bat_heavy: '0' };
-const NAME = { profile: 'the power mode', gpu_oc: 'GPU overclock', ps_mode: 'proximity', ps_fixed_near: 'proximity', ps_fixed_far: 'proximity', ps_near_margin: 'proximity', ps_far_margin: 'proximity', ps_floor: 'proximity floor', chg_ext: 'extended charging limits', force_18w: 'forced 18 W charging', erofs_kthread: 'EROFS decompression threads' };
+const DEF = { profile: '1', gpu_oc: '0', ps_mode: '0', ps_fixed_near: '160', ps_fixed_far: '148', ps_near_margin: '25', ps_far_margin: '12', ps_floor: '0', ps_min: '0', ps_max: '0', chg_ext: '0', force_18w: '0', freeze_log: '0', bat_throttle: '1', bat_heavy: '0' };
+const NAME = { profile: 'the power mode', gpu_oc: 'GPU overclock', ps_mode: 'proximity', ps_fixed_near: 'proximity', ps_fixed_far: 'proximity', ps_near_margin: 'proximity', ps_far_margin: 'proximity', ps_floor: 'proximity floor', chg_ext: 'extended charging limits', force_18w: 'forced 18 W charging' };
 const PS_KEYS = ['ps_min', 'ps_max', 'ps_fixed_near', 'ps_fixed_far', 'ps_near_margin', 'ps_far_margin'];
 const OC_MHZ = [806, 850, 900];
 // new kernels report the level 0/1/2, older ones Y/N
@@ -801,8 +783,8 @@ function renderAscii(el, cols, rows, planetX, planetY, rad) {
   });
   el.innerHTML = g.map(r => r.map(([c, t]) => t ? `<${tag[t]}>${c}</${tag[t]}>` : c).join('')).join('\n');
 }
-renderAscii(document.querySelector('[data-ascii="hdr"]'), 72, 10, 0.76, 0.46, 0.32);
-renderAscii(document.querySelector('[data-ascii="hero"]'), 68, 14, 0.77, 0.42, 0.28);
+renderAscii(document.querySelector('[data-ascii="hdr"]'), 72, 11, 0.72, 0.68, 0.34);
+renderAscii(document.querySelector('[data-ascii="hero"]'), 68, 14, 0.77, 0.44, 0.28);
 
 // ---- languages: lang/<code>.json maps the English text to the translation; anything missing stays English
 const LANGS = { en: 'English', ar: 'العربية', id: 'Bahasa Indonesia', fil: 'Filipino', zh: '简体中文', ja: '日本語', hi: 'हिन्दी', fa: 'فارسی' };
@@ -1128,7 +1110,7 @@ const msg = (t, bad) => {
   clearTimeout(msgT); if (!bad && !t.endsWith('…')) msgT = setTimeout(() => $('msg').textContent = '', 6000);
 };
 
-for (const [b, d] of [['pf_i', 'pf_d'], ['app_i', 'app_d'], ['oc_i', 'oc_d'], ['chg_i', 'chg_d'], ['f18_i', 'f18_d'], ['ufs_i', 'ufs_d'], ['fl_i', 'fl_d'], ['er_i', 'er_d'], ['bt_i', 'bt_d']]) $(b).onclick = e => {
+for (const [b, d] of [['pf_i', 'pf_d'], ['app_i', 'app_d'], ['oc_i', 'oc_d'], ['chg_i', 'chg_d'], ['f18_i', 'f18_d'], ['ufs_i', 'ufs_d'], ['fl_i', 'fl_d'], ['bt_i', 'bt_d']]) $(b).onclick = e => {
   const open = $(d).classList.toggle('hide') === false;
   e.currentTarget.setAttribute('aria-expanded', open);
 };
@@ -1201,7 +1183,7 @@ let langRead = false;
 async function load() {
   const r = await exec(
     `cat /proc/version; echo @; cat ${D}/settings 2>/dev/null; echo @; ` +
-    `for f in gpu_oc ps_mode ps_floor chg_ext force_18w gpu_save erofs_kthread; do [ -e ${P}/$f ] && echo $f=$(cat ${P}/$f); done; ` +
+    `for f in gpu_oc ps_mode ps_floor chg_ext force_18w gpu_save; do [ -e ${P}/$f ] && echo $f=$(cat ${P}/$f); done; ` +
     `t=$(stat -c %Y ${D}/oc_trial 2>/dev/null) && echo trial=$(($(date +%s) - t)); ` +
     `[ -e /dev/poxa_low ] && echo low=1; [ -x ${PST} ] && echo pstool=1; echo @; cat ${D}/failsafe 2>/dev/null; echo @; ` +
     `{ echo 2 > /proc/ufs_debug && cat /proc/ufs_debug | grep offset; } 2>/dev/null; echo chip=$(cat /sys/block/sda/device/vendor /sys/block/sda/device/model 2>/dev/null); echo @; cat ${MOD}/module.prop; echo @; cat ${D}/apps 2>/dev/null; echo @; cat ${D}/lang 2>/dev/null; echo @; sh ${MOD}/freeze.sh list; true`);
@@ -1232,7 +1214,6 @@ async function load() {
   appsFrom(appTxt);
   $('c_chg_ext').classList.toggle('off', !('chg_ext' in live));
   $('c_force_18w').classList.toggle('off', !('force_18w' in live));
-  $('c_erofs_kthread').classList.toggle('off', !('erofs_kthread' in live));
   $('c_bat_throttle').classList.toggle('off', !('gpu_save' in live));
   pfView();
   chgView();
@@ -1382,7 +1363,6 @@ $('app_del').onclick = () => { const n = { ...rules }; delete n[editing]; appsSa
 const CHG = [['chg_seg', 'chg_ext', 'Extended charging limits on.', 'Stock charging limits.'],
   ['f18_seg', 'force_18w', 'Force 18 W on. A connected charger follows within 10 seconds.', 'Force 18 W off.'],
   ['fl_seg', 'freeze_log', 'Freeze logger on.', 'Freeze logger off.'],
-  ['er_seg', 'erofs_kthread', 'EROFS decompression threads on.', 'EROFS decompression threads off.'],
   ['bt_seg', 'bat_throttle', 'Low battery slowdown on.', 'Low battery slowdown off.']];
 function chgView() {
   for (const [seg, key] of CHG) document.querySelectorAll(`#${seg} button`).forEach(b => { const on = b.dataset.v === (saved[key] === '1' ? '1' : '0'); b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
@@ -1395,7 +1375,6 @@ function lowView() {
 }
 $('bat_heavy').onchange = e => commit({ bat_heavy: e.target.checked ? '1' : '0' }, T(e.target.checked ? 'Slows down more at 20%.' : 'Back to the normal slowdown.'));
 const RISKY = {
-  erofs_kthread: ['1', 'c_erofs_kthread', 'Turn the threads on?', "If your battery is worn, this can cause random freezes. After a freeze or a forced restart, the manager turns it off again at the next boot.", 'Turn on'],
   bat_throttle: ['0', 'c_bat_throttle', 'Turn the slowdown off?', 'The phone then asks for full speed, GPU overclock included, down to 0%. A worn battery may not keep up, and the phone can freeze or turn off.', 'Turn off'] };
 for (const [seg, key, on, off] of CHG) document.querySelectorAll(`#${seg} button`).forEach(b => b.onclick = () => {
   $('oc_confirm').classList.add('hide');
@@ -1640,8 +1619,8 @@ function demo(cmd) {
       `memtotal 5960000\nmemavailable 2610000\nswaptotal 3145728\nswapfree 2010000\nzram 1190000000 412000000 0\n`;
   }
   if (cmd.startsWith('cat /proc/version')) return 'Linux version 4.14.357-Ultima-g95b0aba55 (runner@ci) (clang version 18.0.0) #1 SMP PREEMPT Sun Dec 20 14:20:11 UTC 2026\n@\n' +
-    `gpu_oc=${demoOc}\nps_mode=${demoMode}\nps_fixed_near=160\nps_fixed_far=148\nps_near_margin=25\nps_far_margin=12\nps_floor=0\nchg_ext=0\nforce_18w=0\nfreeze_log=1\nerofs_kthread=0\nbat_throttle=1\nbat_heavy=0\n@\n` +
-    `gpu_oc=${demoOc}\nps_mode=2\nps_floor=137\nchg_ext=N\nforce_18w=N\ngpu_save=N\nerofs_kthread=N\n${location.search.includes('low') ? 'low=1\n' : ''}trial=18\npstool=1\n@\n@\n[offset 0x02]: bPreEOLInfo = 0x1\n[offset 0x03]: bDeviceLifeTimeEstA = 0x2\n[offset 0x04]: bDeviceLifeTimeEstB = 0x1\nchip=SKhynix H9HQ53AECMMDAR\n@\nid=poxasuzaku\nversion=v7\nbuilddate=20 Dec 2026\n@\ncom.mobile.legends profile=2 gpu_oc=1 chg_ext=1 ps_mode=3\norg.telegram.messenger profile=0 gpu_oc=0\n@\n${(/lang=(\w+)/.exec(location.search) || [])[1] || ''}\n@\n1797486120-forced-12-3214000\n1797399300-off-9-3108000\n1797380000-freeze-31-3702000\n`;
+    `gpu_oc=${demoOc}\nps_mode=${demoMode}\nps_fixed_near=160\nps_fixed_far=148\nps_near_margin=25\nps_far_margin=12\nps_floor=0\nchg_ext=0\nforce_18w=0\nfreeze_log=1\nbat_throttle=1\nbat_heavy=0\n@\n` +
+    `gpu_oc=${demoOc}\nps_mode=2\nps_floor=137\nchg_ext=N\nforce_18w=N\ngpu_save=N\n${location.search.includes('low') ? 'low=1\n' : ''}trial=18\npstool=1\n@\n@\n[offset 0x02]: bPreEOLInfo = 0x1\n[offset 0x03]: bDeviceLifeTimeEstA = 0x2\n[offset 0x04]: bDeviceLifeTimeEstB = 0x1\nchip=SKhynix H9HQ53AECMMDAR\n@\nid=poxasuzaku\nversion=v7\nbuilddate=20 Dec 2026\n@\ncom.mobile.legends profile=2 gpu_oc=1 chg_ext=1 ps_mode=3\norg.telegram.messenger profile=0 gpu_oc=0\n@\n${(/lang=(\w+)/.exec(location.search) || [])[1] || ''}\n@\n1797486120-forced-12-3214000\n1797399300-off-9-3108000\n1797380000-freeze-31-3702000\n`;
   if (cmd.includes('query-activities')) return 'package:com.mobile.legends\npackage:org.telegram.messenger\npackage:com.discord\n@\n2 activities found:\n  Activity #0:\n    com.android.camera/.Camera\n    com.android.settings/com.android.settings.MiuiSettings\n';
   if (cmd.includes('apply.sh')) return 'ok ps_mode\nok gpu_oc\n';
   if (cmd.includes('pstool read')) return String(Math.round(140 + 30 * Math.max(0, Math.sin(Date.now() / 700)))) + '\n';

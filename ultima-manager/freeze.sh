@@ -64,7 +64,6 @@ boot)
 	;;
 live)
 	pack "$2" "$F"
-	[ "$2" = freeze ] && erofs_off
 	;;
 apply)
 	if [ "$(get freeze_log)" = 1 ]; then

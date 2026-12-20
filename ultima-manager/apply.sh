@@ -23,22 +23,6 @@ for k in chg_ext force_18w; do
 	setp $k "${v:-0}"
 done
 
-# bootguard's file shows post-fs-data whether the phone went down cleanly
-v=$(get erofs_kthread)
-if [ ! -e $P/erofs_kthread ]; then
-	:
-elif [ "$v" = 1 ]; then
-	if [ ! -f "$D/erofs_on" ] || ! pidof bootguard >/dev/null; then
-		echo 1 > "$D/erofs_on"; sync "$D/erofs_on"
-		setsid "$MODDIR/bin/bootguard" "$D/erofs_on" </dev/null >/dev/null 2>&1 &
-	fi
-	setp erofs_kthread 1
-else
-	setp erofs_kthread 0
-	pkill -x bootguard
-	rm -f "$D/erofs_on"
-fi
-
 # 20% or less: stock GPU speed, slower CPU; heavy = battery mode
 LOW=${LOWF:-/dev/poxa_low}	# the manager shows it
 prof=$(get profile)

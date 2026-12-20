@@ -47,7 +47,7 @@
  * hub's own thresholds stay. ps_floor can be read, or written (0 = learn again).
  * Owner's phone: uncovered 132-141, ear 171-180, hand at 3 cm 149-159.
  *
- * poxa.ps_mode picks one at runtime: 0 = hub firmware only (default),
+ * ultima.ps_mode picks one at runtime: 0 = hub firmware only (default),
  * 1 = fixed ps_fixed_near/far, 2 = adaptive floor, 3 = always far, 4 = always near.
  */
 static int ps_mode;
@@ -57,7 +57,7 @@ static int ps_floor;
 static int ps_near_margin = 25;
 static int ps_far_margin = 12;
 #undef MODULE_PARAM_PREFIX
-#define MODULE_PARAM_PREFIX "poxa."
+#define MODULE_PARAM_PREFIX "ultima."
 module_param(ps_mode, int, 0644);
 module_param(ps_fixed_near, int, 0644);
 module_param(ps_fixed_far, int, 0644);

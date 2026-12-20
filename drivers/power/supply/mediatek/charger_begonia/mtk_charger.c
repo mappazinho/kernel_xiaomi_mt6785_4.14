@@ -735,7 +735,7 @@ int charger_manager_get_prop_system_temp_level_max(void)
 
 	return pinfo->system_temp_level_max;
 }
-/* begonia: poxa.chg_ext swaps in milder hot-level input limits (Saikrishna1504 b83be36), off by default */
+/* begonia: ultima.chg_ext swaps in milder hot-level input limits (Saikrishna1504 b83be36), off by default */
 static bool chg_ext;
 static const int chg_ext_dcp[] = { 1800000, 1800000, 1800000, 1800000, 1800000, 1800000, 1800000,
 	1800000, 1800000, 1800000, 1800000, 1800000, 1600000, 1500000, 1400000, 1200000 };
@@ -814,7 +814,7 @@ static const struct kernel_param_ops chg_ext_ops = {
 };
 
 #undef MODULE_PARAM_PREFIX
-#define MODULE_PARAM_PREFIX "poxa."
+#define MODULE_PARAM_PREFIX "ultima."
 module_param_cb(chg_ext, &chg_ext_ops, &chg_ext, 0644);
 int charger_manager_check_ra_detected(void)
 {

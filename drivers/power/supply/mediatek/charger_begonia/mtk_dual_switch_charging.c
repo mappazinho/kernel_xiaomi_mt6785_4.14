@@ -159,12 +159,12 @@ static int get_cycle_count_cv(struct range_data *range, int threshold,
 	return 0;
 }
 
-/* begonia: poxa.force_18w gives wired QC2 chargers QC3's battery currents and 2 A at 9 V, off by default */
+/* begonia: ultima.force_18w gives wired QC2 chargers QC3's battery currents and 2 A at 9 V, off by default */
 #define QC2_18W_INPUT_CURRENT	2000000
 #define QC2_18W_MIN_VBUS	8000	/* mV */
 static bool force_18w;
 #undef MODULE_PARAM_PREFIX
-#define MODULE_PARAM_PREFIX "poxa."
+#define MODULE_PARAM_PREFIX "ultima."
 module_param(force_18w, bool, 0644);
 
 /* called with ichg_aicr_access_mutex held */

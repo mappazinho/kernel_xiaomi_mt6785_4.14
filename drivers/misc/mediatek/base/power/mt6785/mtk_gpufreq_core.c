@@ -260,10 +260,10 @@ static unsigned int g_limited_idx_array[NUMBER_OF_LIMITED_IDX] = { 0 };
 static bool g_limited_ignore_array[NUMBER_OF_LIMITED_IDX] = { false };
 static void __iomem *g_apmixed_base;
 
-/* begonia: GPU overclock level, /sys/module/poxa/parameters/gpu_oc: 0 = 806, 1 = 850, 2 = 900 MHz */
+/* begonia: GPU overclock level, /sys/module/ultima/parameters/gpu_oc: 0 = 806, 1 = 850, 2 = 900 MHz */
 static int g_gpu_oc = IS_ENABLED(CONFIG_BEGONIA_GPU_OC);
 static bool g_oc_ready;
-static bool g_gpu_save;	/* poxa.gpu_save: hold the GPU at OPP 26 (648 MHz); GED's ceiling gets reset by the power HAL */
+static bool g_gpu_save;	/* ultima.gpu_save: hold the GPU at OPP 26 (648 MHz); GED's ceiling gets reset by the power HAL */
 static const unsigned int begonia_oc_idx[] = { 15, 12, 0 };	/* 806 stock, 850, 900 (G95 top) */
 
 static unsigned int __mt_gpufreq_oc_cap(void)
@@ -315,7 +315,7 @@ static const struct kernel_param_ops gpu_oc_ops = {
 	.get = param_get_int,
 };
 #undef MODULE_PARAM_PREFIX
-#define MODULE_PARAM_PREFIX "poxa."
+#define MODULE_PARAM_PREFIX "ultima."
 module_param_cb(gpu_oc, &gpu_oc_ops, &g_gpu_oc, 0644);
 
 static int gpu_save_set(const char *val, const struct kernel_param *kp)
@@ -3113,7 +3113,7 @@ static void __mt_gpufreq_setup_opp_table(
 	if (g_segment_id == MT6785U_SEGMENT)
 		g_segment_max_opp_idx = 0;
 	else if (g_segment_id == MT6785T_SEGMENT)
-		g_segment_max_opp_idx = 0;	/* begonia: up to 900 MHz, capped by poxa.gpu_oc */
+		g_segment_max_opp_idx = 0;	/* begonia: up to 900 MHz, capped by ultima.gpu_oc */
 	else if (g_segment_id == MT6785_SEGMENT)
 		g_segment_max_opp_idx = 21;
 	else if (g_segment_id == MT6783_SEGMENT)
