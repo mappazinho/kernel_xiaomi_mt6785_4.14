@@ -232,6 +232,27 @@ jobs:
             echo "::warning::CONFIG_KALLSYMS_ALL is not set (only required for APatch)"
           fi
 
+      - name: Check image
+        run: |
+          python3 - <<'PY'
+          import os, re, zlib
+          k = open('build/Image.gz-dtb', 'rb').read()
+          d = zlib.decompressobj(16 + zlib.MAX_WBITS); img = d.decompress(k) + d.flush()
+          assert d.unused_data[:4] == b'\xd0\x0d\xfe\xed', 'no DTB after the gzip stream'
+          ver = re.search(rb'Linux version [^\n\x00]+', img).group(0).decode(); print(ver)
+          assert '-Ultima' in ver.split()[2], ver
+          cfg = open('out/.config').read()
+          assert 'CONFIG_CC_STACKPROTECTOR_STRONG=y' in cfg, 'stack protector off (udc_lib.ko needs it)'
+          syms = {l.split('\t')[1] for l in open('out/Module.symvers') if '\t' in l}
+          for s in ('__stack_chk_guard', '__stack_chk_fail', 'register_udc_functions', 'memset', 'printk'):
+              assert s in syms, 'kernel does not export %s (udc_lib.ko would not load)' % s
+          if os.environ.get('ROOT_FLAVOR') == 'ksu':
+              assert 'CONFIG_KSU=y' in cfg and b'KernelSU' in img, 'ksu build without KernelSU'
+              assert 'CONFIG_KSU_SUSFS_SUS_MOUNT=y' not in cfg, 'SUS_MOUNT on (hides module mounts from apps)'
+          assert 'CONFIG_OPLUS_FEATURE_SCHED_ASSIST=y' in cfg, 'SchedAssist missing'
+          print('checks ok')
+          PY
+
       - name: Upload flashable zip artifact
         uses: actions/upload-artifact@v4
         with:

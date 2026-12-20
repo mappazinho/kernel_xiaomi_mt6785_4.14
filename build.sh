@@ -368,7 +368,7 @@ resolve_variant() {
     case "$branch" in
         *folkpatch*)                  root="FolkPatch"; root_desc="FolkPatch";            defconfig="begonia_user_defconfig" ;;
         *apatch*)                     root="APatch";   root_desc="APatch";                  defconfig="begonia_user_defconfig" ;;
-        *ksun*|*ksu-next*|*kernelsu*|*reksun*|*ksu*|*bakasu*) root="BakaSU"; root_desc="BakaSU"; defconfig="bakasu_defconfig" ;;
+        *ksun*|*ksu-next*|*kernelsu*|*reksun*|*ksu*|*bakasu*) root="BakaSU"; root_desc="BakaSU"; defconfig="begonia_user_defconfig" ;;
         *kaeru*)                      root="Kaeru";    root_desc="Kaeru Bootloader";            defconfig="begonia_user_defconfig" ;;
     esac
 
@@ -612,6 +612,7 @@ prepare_config() {
     log "Setting CONFIG_LOCALVERSION=\"$CUSTOM_LOCALVERSION\" in .config"
     ./scripts/config --file "$OUT_DIR/.config" --set-str LOCALVERSION "$CUSTOM_LOCALVERSION"
     ./scripts/config --file "$OUT_DIR/.config" --set-str ULTIMA_VARIANT "$ROOT_FLAVOR"
+    apply_root_config
 
     # shellcheck disable=SC2086
     make O="$OUT_DIR" ARCH="$ARCH" CC="$CC" \
@@ -619,6 +620,17 @@ prepare_config() {
         KBUILD_BUILD_USER=Ultima KBUILD_BUILD_HOST=Kernel \
         $EXTRA_FLAGS olddefconfig
     rm -f "$test_src"
+}
+
+apply_root_config() {
+    # ksu: our defconfig plus the KernelSU/SUSFS options of Power's bakasu_defconfig; SUS_MOUNT off (it hid module mounts from apps)
+    [[ "$ROOT_FLAVOR" == ksu ]] || return 0
+    ./scripts/config --file "$OUT_DIR/.config" \
+        --enable KSU --enable KSU_TOOLKIT_SUPPORT --enable KSU_FULL_NAME_FORMAT --enable KSU_MULTI_MANAGER_SUPPORT \
+        --enable KSU_SUSFS --enable KSU_SUSFS_SUS_PATH --enable KSU_SUSFS_SUS_KSTAT --enable KSU_SUSFS_SPOOF_UNAME \
+        --enable KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS --enable KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG \
+        --enable KSU_SUSFS_OPEN_REDIRECT --enable KSU_SUSFS_SUS_MAP --enable NOMOUNT \
+        --disable KSU_SUSFS_SUS_MOUNT
 }
 
 run_menuconfig() {
@@ -676,6 +688,7 @@ build_kernel() {
         log "Reusing existing .config in $OUT_DIR"
         ./scripts/config --file "$OUT_DIR/.config" --set-str LOCALVERSION "$CUSTOM_LOCALVERSION"
     ./scripts/config --file "$OUT_DIR/.config" --set-str ULTIMA_VARIANT "$ROOT_FLAVOR"
+    apply_root_config
         ./scripts/config --file "$OUT_DIR/.config" \
             --enable SULTAN_DEBLOAT \
             --enable SULTAN_NO_LOGS \

@@ -723,7 +723,8 @@ ifeq ($(cc-name),gcc)
 KBUILD_CFLAGS	+= -mcpu=cortex-a76.cortex-a55 -mtune=cortex-a76.cortex-a55
 endif
 ifeq ($(cc-name),clang)
-KBUILD_CFLAGS	+= -mcpu=cortex-a55 -mtune=cortex-a55
+# -mtune=cortex-a76: big-core scheduling model, ISA stays a55 (kbench pipe round trips -15%)
+KBUILD_CFLAGS	+= -mcpu=cortex-a55 -mtune=cortex-a76
 
 ifdef CONFIG_LLVM_POLLY
 KBUILD_CFLAGS	+= -mllvm -polly \
