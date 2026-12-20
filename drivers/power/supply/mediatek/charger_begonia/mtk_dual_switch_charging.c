@@ -1135,7 +1135,7 @@ static int mtk_dual_switch_charging_run(struct charger_manager *info)
 	}
 
 	/*
-	 * Pox bypass fix: administratively disabled charging (bypass charging,
+	 * Ultima bypass fix: administratively disabled charging (bypass charging,
 	 * charge cap, thermal guard, JEITA) must survive asynchronous state
 	 * transitions. do_charging(false) only sets CHR_ERROR once; the EOC
 	 * notifier, recharge detection and charger plug-in can move the state

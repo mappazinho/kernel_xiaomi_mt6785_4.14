@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 #
-# build.sh - Portable Pox Kernel builder & AnyKernel3 flashable zip packager
+# build.sh - Portable Ultima Kernel builder & AnyKernel3 flashable zip packager
 # For Redmi Note 8 Pro (begonia, MT6785)
 #
 # Dependencies are fully self-contained inside ./kerdevdep
@@ -21,11 +21,11 @@ OVERLAY_ORDER=""
 ACTION="${1:-all}"
 
 # Kernel Branding & Versioning (Fully customizable via environment or build script)
-KERNEL_NAME="${KERNEL_NAME:-Pox}"
+KERNEL_NAME="${KERNEL_NAME:-Ultima}"
 KERNEL_VERSION="${KERNEL_VERSION:-2.0}"
 DEVICE_NAME="${DEVICE_NAME:-Redmi Note 8 Pro}"
 DEVICE_CODENAME="${DEVICE_CODENAME:-begonia}"
-MAINTAINER="${MAINTAINER:-Pox}"
+MAINTAINER="${MAINTAINER:-Ultima}"
 DEFCONFIG="${DEFCONFIG:-}"
 
 # Bundled root packages for KernelPatch-based variants. Each release asset is
@@ -419,7 +419,7 @@ else
     DEFAULT_DEFCONFIG="begonia_user_defconfig"
 fi
 
-# Version name follows the selected root variant; maintainer is Pox only.
+# Version name follows the selected root variant; maintainer is Ultima only.
 VERSION_NAME="$ROOT_FLAVOR"
 BRANCH_DESC=""
 
@@ -447,7 +447,7 @@ DEFCONFIG="${DEFCONFIG:-$DEFAULT_DEFCONFIG}"
 BRANCH_CODENAME="$VERSION_NAME"
 
 # Kernel release tag: root first, then media overlays, e.g.
-# 4.14.357-Pox-Apatch-C2, 4.14.357-Pox-KSU, 4.14.357-Pox-Vanilla.
+# 4.14.357-Ultima-Apatch-C2, 4.14.357-Ultima-KSU, 4.14.357-Ultima-Vanilla.
 kernel_variant_tag() {
     local tag token
     case "$ROOT_FLAVOR" in
@@ -465,22 +465,22 @@ kernel_variant_tag() {
     printf '%s' "$tag"
 }
 
-# Derive dynamic localversion string: Pox + variant. LOCALVERSION still wins
+# Derive dynamic localversion string: Ultima + variant. LOCALVERSION still wins
 # when a one-off build needs a fully custom suffix.
 LINUX_VERSION="4.14.$(grep -m1 '^SUBLEVEL =' "$ROOT_DIR/Makefile" | awk '{print $3}')"
 if [[ -n "${LOCALVERSION:-}" ]]; then
     CUSTOM_LOCALVERSION="$LOCALVERSION"
 else
-    # uname / linux banner: 4.14.357-Pox (no repeated version numbers)
-    CUSTOM_LOCALVERSION="-Pox"
+    # uname / linux banner: 4.14.357-Ultima (no repeated version numbers)
+    CUSTOM_LOCALVERSION="-Ultima"
 fi
 EXTENDED_LOCALVERSION="${EXTENDED_LOCALVERSION:-$CUSTOM_LOCALVERSION}"
 
-# Flashable zip name: Pox-<root variant>-<commit>-<date+time>.zip
+# Flashable zip name: Ultima-<root variant>-<commit>-<date+time>.zip
 if [[ -n "${PACKAGE_NAME:-}" ]]; then
     ZIP_BASE="$PACKAGE_NAME"
 else
-    ZIP_BASE="Pox-${ROOT_FLAVOR}-${COMMIT_HASH}-${DATE}"
+    ZIP_BASE="Ultima-${ROOT_FLAVOR}-${COMMIT_HASH}-${DATE}"
 fi
 
 # Report the toolchain that is actually in kerdevdep (brand + LLVM version)
@@ -528,7 +528,7 @@ CLANG_TRIPLE=aarch64-linux-gnu-
 CROSS_COMPILE=aarch64-linux-gnu-
 AK3_DIR="$KERDEVDEP/anykernel"
 
-export KBUILD_BUILD_USER=Pox
+export KBUILD_BUILD_USER=Ultima
 export KBUILD_BUILD_HOST=Kernel
 
 clean_build() {
@@ -608,15 +608,15 @@ prepare_config() {
         --disable FORTIFY_SOURCE \
         --disable KTRACE
 
-    # Apply the branded LOCALVERSION (4.14.357-Pox-<variant>)
+    # Apply the branded LOCALVERSION (4.14.357-Ultima-<variant>)
     log "Setting CONFIG_LOCALVERSION=\"$CUSTOM_LOCALVERSION\" in .config"
     ./scripts/config --file "$OUT_DIR/.config" --set-str LOCALVERSION "$CUSTOM_LOCALVERSION"
-    ./scripts/config --file "$OUT_DIR/.config" --set-str POX_VARIANT "$ROOT_FLAVOR"
+    ./scripts/config --file "$OUT_DIR/.config" --set-str ULTIMA_VARIANT "$ROOT_FLAVOR"
 
     # shellcheck disable=SC2086
     make O="$OUT_DIR" ARCH="$ARCH" CC="$CC" \
         CLANG_TRIPLE="$CLANG_TRIPLE" CROSS_COMPILE="$CROSS_COMPILE" \
-        KBUILD_BUILD_USER=Pox KBUILD_BUILD_HOST=Kernel \
+        KBUILD_BUILD_USER=Ultima KBUILD_BUILD_HOST=Kernel \
         $EXTRA_FLAGS olddefconfig
     rm -f "$test_src"
 }
@@ -675,7 +675,7 @@ build_kernel() {
     else
         log "Reusing existing .config in $OUT_DIR"
         ./scripts/config --file "$OUT_DIR/.config" --set-str LOCALVERSION "$CUSTOM_LOCALVERSION"
-    ./scripts/config --file "$OUT_DIR/.config" --set-str POX_VARIANT "$ROOT_FLAVOR"
+    ./scripts/config --file "$OUT_DIR/.config" --set-str ULTIMA_VARIANT "$ROOT_FLAVOR"
         ./scripts/config --file "$OUT_DIR/.config" \
             --enable SULTAN_DEBLOAT \
             --enable SULTAN_NO_LOGS \
@@ -934,7 +934,7 @@ package_zip() {
 
 ## AnyKernel setup
 properties() { '
-kernel.string=Pox-${LINUX_VERSION}
+kernel.string=Ultima-${LINUX_VERSION}
 do.devicecheck=1
 do.modules=0
 do.systemless=0
@@ -962,7 +962,7 @@ PATCH_VBMETA_FLAG=auto;
 
 ## TWRP / Recovery UI Banner (simple)
 ui_print " ";
-ui_print " Pox ${LINUX_VERSION} - ${VERSION_NAME}";
+ui_print " Ultima ${LINUX_VERSION} - ${VERSION_NAME}";
 ui_print " ${COMMIT_HASH} | ${DEVICE_CODENAME}";
 ui_print " ";
 
@@ -982,7 +982,7 @@ if [ -d "\$RAMDISK" ]; then
 
     # 1. iOS-Style On-Demand Compressed Memory Management
     cat << 'RC_EOF' > \$RAMDISK/init.memory_enhanced.rc
-# Pox adaptive memory (HarmonyOS EROFS-cache + MGLRU lesson, 4.14-safe):
+# Ultima adaptive memory (HarmonyOS EROFS-cache + MGLRU lesson, 4.14-safe):
 # - swappiness 100: anon -> per-CPU zstd ZRAM (no LMK kills, 85% fewer kills lesson)
 # - watermark 150: early kswapd fits 8.3ms frame budget (gaming raises to 200, powersave drops to 100)
 # - page-cluster 0: no swap readahead (ZRAM random; readahead wastes CPU/RAM)
@@ -1058,7 +1058,7 @@ on boot
     chmod 0644 /sys/kernel/color_mode
     chmod 0644 /proc/perfmgr/hbm_mode
     chmod 0644 /sys/kernel/hbm_mode
-    # Pox standout safe-rootless torch: 0666 by design so stock
+    # Ultima standout safe-rootless torch: 0666 by design so stock
     # flashlight apps work without root; hardware guards
     # (325mA clamp, 20ms anti-strobe, 5-min timeout) in driver.
     chmod 0666 /proc/perfmgr/torch_brightness
@@ -1301,12 +1301,12 @@ RC_EOF
     chmod 644 \$RAMDISK/init.battery_guard.rc
 
     # 4. One-shot first-boot installer for the bundled root manager APK.
-    if [ -f "\$AKHOME/pox_root_install.sh" ]; then
-        cp -f "\$AKHOME/pox_root_install.sh" "\$RAMDISK/pox_root_install.sh";
-        chmod 755 "\$RAMDISK/pox_root_install.sh";
-        cat << 'RC_EOF' > \$RAMDISK/init.pox_root.rc
-# Pox Kernel - one-shot root manager app installer
-service pox_root_install /system/bin/sh /pox_root_install.sh
+    if [ -f "\$AKHOME/ultima_root_install.sh" ]; then
+        cp -f "\$AKHOME/ultima_root_install.sh" "\$RAMDISK/ultima_root_install.sh";
+        chmod 755 "\$RAMDISK/ultima_root_install.sh";
+        cat << 'RC_EOF' > \$RAMDISK/init.ultima_root.rc
+# Ultima Kernel - one-shot root manager app installer
+service ultima_root_install /system/bin/sh /ultima_root_install.sh
     class late_start
     user root
     group root
@@ -1315,16 +1315,16 @@ service pox_root_install /system/bin/sh /pox_root_install.sh
     disabled
 
 on property:sys.boot_completed=1
-    start pox_root_install
+    start ultima_root_install
 RC_EOF
-        chmod 644 \$RAMDISK/init.pox_root.rc;
+        chmod 644 \$RAMDISK/init.ultima_root.rc;
     fi
 
     if [ -f "\$RAMDISK/init.rc" ]; then
         insert_line init.rc "init.memory_enhanced.rc" after "import /init.environ.rc" "import /init.memory_enhanced.rc";
         insert_line init.rc "init.gaming.rc" after "import /init.memory_enhanced.rc" "import /init.gaming.rc";
         insert_line init.rc "init.battery_guard.rc" after "import /init.gaming.rc" "import /init.battery_guard.rc";
-        [ -f "\$RAMDISK/init.pox_root.rc" ] && insert_line init.rc "init.pox_root.rc" after "import /init.battery_guard.rc" "import /init.pox_root.rc";
+        [ -f "\$RAMDISK/init.ultima_root.rc" ] && insert_line init.rc "init.ultima_root.rc" after "import /init.battery_guard.rc" "import /init.ultima_root.rc";
     fi
 fi
 
@@ -1350,7 +1350,7 @@ if [ -n "\$ROOT_SRC" ]; then
     rm -rf "\$ROOT_INSTALL";
     mkdir -p "\$ROOT_INSTALL";
     # BusyBox picks its applet from argv[0]. The extracted binary must be named
-    # "busybox" (as in the APK's own update-binary); a name like "pox_busybox"
+    # "busybox" (as in the APK's own update-binary); a name like "ultima_busybox"
     # makes it fail with "applet not found" and the installer never runs.
     ROOT_BB=/dev/tmp/busybox;
     if unzip -o "\$ROOT_SRC" "lib/arm64-v8a/libbusybox.so" -d /dev/tmp >/dev/null 2>&1; then
@@ -1404,13 +1404,13 @@ ui_print " ";
 AK_EOF
 
     # First-boot installer for the bundled manager APK. anykernel.sh copies
-    # this into the ramdisk; init.pox_root.rc runs it once after boot_completed.
+    # this into the ramdisk; init.ultima_root.rc runs it once after boot_completed.
     if [[ "$ROOT_BUNDLED" == "1" && "$ROOT_INSTALL_APP" == "1" ]]; then
-        cat << 'FP_SH_EOF' > "$stage/pox_root_install.sh"
+        cat << 'FP_SH_EOF' > "$stage/ultima_root_install.sh"
 #!/system/bin/sh
-# Pox Kernel - install the bundled root manager app (first boot, once).
+# Ultima Kernel - install the bundled root manager app (first boot, once).
 PKG=@ROOT_PACKAGE@
-LOG=/data/local/tmp/pox_root_install.log
+LOG=/data/local/tmp/ultima_root_install.log
 
 log() { echo "$(date '+%Y-%m-%d %H:%M:%S') $*" >> "$LOG" 2>/dev/null; }
 
@@ -1443,8 +1443,8 @@ fi
 log "install result ok=$ok pkg=$PKG apk=$APK"
 exit 0
 FP_SH_EOF
-        sed -i "s/@ROOT_PACKAGE@/${ROOT_PACKAGE_NAME}/g; s/@ROOT_APK@/${ROOT_APK_NAME}/g" "$stage/pox_root_install.sh"
-        chmod 755 "$stage/pox_root_install.sh"
+        sed -i "s/@ROOT_PACKAGE@/${ROOT_PACKAGE_NAME}/g; s/@ROOT_APK@/${ROOT_APK_NAME}/g" "$stage/ultima_root_install.sh"
+        chmod 755 "$stage/ultima_root_install.sh"
     fi
 
     local zip_file="$BUILD_DIR/${ZIP_BASE}.zip"
@@ -1540,12 +1540,12 @@ install_device() {
     log "Pushing $(basename "$zip_file") to device (/sdcard/)..."
     adb push "$zip_file" "/sdcard/$(basename "$zip_file")"
     adb push "$zip_file" "/sdcard/latest.zip"
-    adb push "$zip_file" "/sdcard/Pox-Kernel-latest.zip"
+    adb push "$zip_file" "/sdcard/Ultima-Kernel-latest.zip"
 
     log "Kernel zip installed to /sdcard/ on device!"
     log "  - /sdcard/$(basename "$zip_file")"
     log "  - /sdcard/latest.zip"
-    log "  - /sdcard/Pox-Kernel-latest.zip"
+    log "  - /sdcard/Ultima-Kernel-latest.zip"
 }
 
 case "$ACTION" in

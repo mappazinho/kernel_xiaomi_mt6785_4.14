@@ -83,8 +83,8 @@ config COMPILE_TEST
 	  here. If you are a user/distributor, say N here to exclude useless
 	  drivers to be distributed.
 
-config POX_VARIANT
-	string "Pox root variant shown in the Linux version banner (not uname)"
+config ULTIMA_VARIANT
+	string "Ultima root variant shown in the Linux version banner (not uname)"
 	default "vanilla"
 
 config LOCALVERSION

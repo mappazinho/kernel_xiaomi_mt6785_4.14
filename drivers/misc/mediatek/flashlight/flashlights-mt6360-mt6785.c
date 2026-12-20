@@ -777,15 +777,15 @@ static struct flashlight_operations mt6360_ops = {
 
 
 /******************************************************************************
- * Pox Kernel Rootless Torch Brightness Grading Subsystem
+ * Ultima Kernel Rootless Torch Brightness Grading Subsystem
  *****************************************************************************/
-static DEFINE_MUTEX(pox_torch_lock);
-static int pox_torch_active;
-static int pox_torch_current_val;
+static DEFINE_MUTEX(ultima_torch_lock);
+static int ultima_torch_active;
+static int ultima_torch_current_val;
 static int flash_is_use;
 static int mt6360_torch_level_sysfs;
 
-static int pox_torch_val_to_sel(int val)
+static int ultima_torch_val_to_sel(int val)
 {
 	/*
 	 * Map brightness input value to MT6360 hardware torch current selector (0..24)
@@ -820,44 +820,44 @@ static int pox_torch_val_to_sel(int val)
 	return 24; /* clamp safe thermal ceiling */
 }
 
-int pox_torch_brightness_get(void)
+int ultima_torch_brightness_get(void)
 {
-	return pox_torch_current_val;
+	return ultima_torch_current_val;
 }
-EXPORT_SYMBOL(pox_torch_brightness_get);
+EXPORT_SYMBOL(ultima_torch_brightness_get);
 
-int pox_torch_brightness_set(int value)
+int ultima_torch_brightness_set(int value)
 {
 	int sel;
 
 	if (!flashlight_dev_ch1 || !flashlight_dev_ch2) {
-		pr_info("[POX_TORCH] Flashlight devices not ready\n");
+		pr_info("[ULTIMA_TORCH] Flashlight devices not ready\n");
 		return -ENODEV;
 	}
 
-	mutex_lock(&pox_torch_lock);
+	mutex_lock(&ultima_torch_lock);
 
 	if (value <= 0) {
 		/* Turn torch OFF */
-		if (pox_torch_active || flash_is_use) {
+		if (ultima_torch_active || flash_is_use) {
 			mt6360_disable(MT6360_CHANNEL_CH1);
 			mt6360_disable(MT6360_CHANNEL_CH2);
 			mt6360_set_driver(0);
-			pox_torch_active = 0;
+			ultima_torch_active = 0;
 			flash_is_use = 0;
 		}
-		pox_torch_current_val = 0;
+		ultima_torch_current_val = 0;
 		mt6360_torch_level_sysfs = 0;
-		mutex_unlock(&pox_torch_lock);
+		mutex_unlock(&ultima_torch_lock);
 		return 0;
 	}
 
 	/* Turn torch ON or update graded level */
-	sel = pox_torch_val_to_sel(value);
+	sel = ultima_torch_val_to_sel(value);
 
-	if (!pox_torch_active) {
+	if (!ultima_torch_active) {
 		mt6360_set_driver(1);
-		pox_torch_active = 1;
+		ultima_torch_active = 1;
 	}
 
 	mt6360_decouple_mode = FLASHLIGHT_SCENARIO_COUPLE;
@@ -873,13 +873,13 @@ int pox_torch_brightness_set(int value)
 	mt6360_enable();
 
 	flash_is_use = 1;
-	pox_torch_current_val = value;
+	ultima_torch_current_val = value;
 	mt6360_torch_level_sysfs = value;
 
-	mutex_unlock(&pox_torch_lock);
+	mutex_unlock(&ultima_torch_lock);
 	return 0;
 }
-EXPORT_SYMBOL(pox_torch_brightness_set);
+EXPORT_SYMBOL(ultima_torch_brightness_set);
 
 static ssize_t torchbrightness_store(struct device *dev,
 		struct device_attribute *attr, const char *buf, size_t size)
@@ -889,7 +889,7 @@ static ssize_t torchbrightness_store(struct device *dev,
 	if (kstrtoint(buf, 0, &value))
 		return -EINVAL;
 
-	pox_torch_brightness_set(value);
+	ultima_torch_brightness_set(value);
 
 	return size;
 }
@@ -897,13 +897,13 @@ static ssize_t torchbrightness_store(struct device *dev,
 static ssize_t torchbrightness_show(struct device *dev,
 		struct device_attribute *attr, char *buf)
 {
-	return scnprintf(buf, PAGE_SIZE, "%d\n", pox_torch_brightness_get());
+	return scnprintf(buf, PAGE_SIZE, "%d\n", ultima_torch_brightness_get());
 }
 
 /*
  * World-writable torch brightness node. Expose the knob to unprivileged writers
  * (apps can now set torch brightness directly, no su/Magisk needed);
- * reads stay world-readable. Writes are graded and clamped in pox_torch_brightness_set().
+ * reads stay world-readable. Writes are graded and clamped in ultima_torch_brightness_set().
  */
 static struct device_attribute dev_attr_torchbrightness = {
 	.attr	= { .name = "torchbrightness", .mode = 0666 },
@@ -1046,18 +1046,18 @@ static void mt6360_flash_brightness_set(struct led_classdev *led_cdev,
 static void mt6360_torch_brightness_set(struct led_classdev *led_cdev,
 		enum led_brightness value)
 {
-	pox_torch_brightness_set((int)value);
+	ultima_torch_brightness_set((int)value);
 }
 
 static void mt6360_torch2_brightness_set(struct led_classdev *led_cdev,
 		enum led_brightness value)
 {
-	pox_torch_brightness_set((int)value);
+	ultima_torch_brightness_set((int)value);
 }
 
-static enum led_brightness pox_torch_brightness_get_led(struct led_classdev *led_cdev)
+static enum led_brightness ultima_torch_brightness_get_led(struct led_classdev *led_cdev)
 {
-	return (enum led_brightness)pox_torch_brightness_get();
+	return (enum led_brightness)ultima_torch_brightness_get();
 }
 
 static enum led_brightness mtk_pmic_flashlight_brightness_get(struct led_classdev *led_cdev)
@@ -1090,28 +1090,28 @@ static struct led_classdev mtk_torch_led[] = {
 	{
 		.name = "torch-light0",
 		.brightness_set = mt6360_torch_brightness_set,
-		.brightness_get = pox_torch_brightness_get_led,
+		.brightness_get = ultima_torch_brightness_get_led,
 		.max_brightness = 255,
 		.brightness = LED_OFF,
 	},
 	{
 		.name = "torch-light1",
 		.brightness_set = mt6360_torch_brightness_set,
-		.brightness_get = pox_torch_brightness_get_led,
+		.brightness_get = ultima_torch_brightness_get_led,
 		.max_brightness = 255,
 		.brightness = LED_OFF,
 	},
 	{
 		.name = "torch-light2",
 		.brightness_set = mt6360_torch2_brightness_set,
-		.brightness_get = pox_torch_brightness_get_led,
+		.brightness_get = ultima_torch_brightness_get_led,
 		.max_brightness = 255,
 		.brightness = LED_OFF,
 	},
 	{
 		.name = "flashlight",
 		.brightness_set = mt6360_torch2_brightness_set,
-		.brightness_get = pox_torch_brightness_get_led,
+		.brightness_get = ultima_torch_brightness_get_led,
 		.max_brightness = 255,
 		.brightness = LED_OFF,
 	},

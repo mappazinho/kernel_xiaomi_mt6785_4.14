@@ -134,7 +134,7 @@ jobs:
       matrix:
         include: ${{ fromJson(needs.matrix-prep.outputs.matrix) }}
     env:
-      KERNEL_NAME: Pox
+      KERNEL_NAME: Ultima
       TC_ROOT: ${{ github.workspace }}/toolchains
       OUT_DIR: out
       TRB_CLANG_VER: TheRagingBeast TRB Clang 18.0.0 (17092023)
@@ -323,7 +323,7 @@ jobs:
               capture_output=True, text=True).stdout.splitlines()
 
           lines = [
-              f"<b>Pox Kernel {esc(os.environ.get('VERSION_NAME'))}</b>",
+              f"<b>Ultima Kernel {esc(os.environ.get('VERSION_NAME'))}</b>",
               f"<b>Commit:</b> <code>{esc(os.environ.get('COMMIT_HASH'))}</code> "
               f"{esc(one_line(os.environ.get('COMMIT_SUBJECT')))}",
               f"<b>Variant:</b> {esc(os.environ.get('VARIANT'))} "
@@ -427,7 +427,7 @@ jobs:
           curl -fsS -X POST \
             "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
             "${send_args[@]}" \
-            --form-string "text=<b>❌ Pox Kernel build FAILED</b>"$'\n'"<b>Build #:</b> ${RUN_NUMBER}"$'\n'"<b>Commit:</b> <code>${COMMIT_HASH}</code>"$'\n'"<b>Run:</b> ${RUN_URL}"
+            --form-string "text=<b>❌ Ultima Kernel build FAILED</b>"$'\n'"<b>Build #:</b> ${RUN_NUMBER}"$'\n'"<b>Commit:</b> <code>${COMMIT_HASH}</code>"$'\n'"<b>Run:</b> ${RUN_URL}"
 
       - name: Publish to GitHub Release
         if: github.event.inputs.release == 'true' || startsWith(github.ref, 'refs/tags/v')
