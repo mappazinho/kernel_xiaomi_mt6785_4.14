@@ -248,6 +248,7 @@ jobs:
               assert s in syms, 'kernel does not export %s (udc_lib.ko would not load)' % s
           if os.environ.get('ROOT_FLAVOR') == 'ksu':
               assert 'CONFIG_KSU=y' in cfg and b'KernelSU' in img, 'ksu build without KernelSU'
+              assert b'susfs' in img, 'ksu build without SUSFS'
               assert 'CONFIG_KSU_SUSFS_SUS_MOUNT=y' not in cfg, 'SUS_MOUNT on (hides module mounts from apps)'
           assert 'CONFIG_OPLUS_FEATURE_SCHED_ASSIST=y' in cfg, 'SchedAssist missing'
           print('checks ok')

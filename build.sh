@@ -119,7 +119,7 @@ variant_patch_name() {
     case "$1" in
         onyx|vanilla|stock|none|default|"") printf '' ;;
         main|granite|obsidian|memory-enhanced) printf '' ;;
-        *ksun*|*ksu-next*|*kernelsu*|*reksun*|*ksu*|*bakasu*) printf 'ksu' ;;
+        *ksun*|*ksu-next*|*kernelsu*|*reksun*|*ksu*|*bakasu*) printf '' ;;  # in-tree KernelSU Next
         # FolkPatch is a standalone patch: same KernelPatch kernel side plus
         # its own root packaging profile. It does not stack on apatch.patch.
         *folkpatch*)                   printf 'folkpatch' ;;
@@ -623,13 +623,13 @@ prepare_config() {
 }
 
 apply_root_config() {
-    # ksu: our defconfig plus the KernelSU/SUSFS options of Power's bakasu_defconfig; SUS_MOUNT off (it hid module mounts from apps)
+    # ksu: in-tree KernelSU Next v3.4.2-legacy + SUSFS (manual hooks, KPROBES off, SUS_MOUNT off)
     [[ "$ROOT_FLAVOR" == ksu ]] || return 0
     ./scripts/config --file "$OUT_DIR/.config" \
-        --enable KSU --enable KSU_TOOLKIT_SUPPORT --enable KSU_FULL_NAME_FORMAT --enable KSU_MULTI_MANAGER_SUPPORT \
+        --enable KSU --enable KSU_MANUAL_HOOK --disable KPROBES --enable KALLSYMS_ALL \
         --enable KSU_SUSFS --enable KSU_SUSFS_SUS_PATH --enable KSU_SUSFS_SUS_KSTAT --enable KSU_SUSFS_SPOOF_UNAME \
-        --enable KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS --enable KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG \
-        --enable KSU_SUSFS_OPEN_REDIRECT --enable KSU_SUSFS_SUS_MAP --enable NOMOUNT \
+        --enable KSU_SUSFS_ENABLE_LOG --enable KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS \
+        --enable KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG --enable KSU_SUSFS_OPEN_REDIRECT --enable KSU_SUSFS_SUS_MAP \
         --disable KSU_SUSFS_SUS_MOUNT
 }
 
