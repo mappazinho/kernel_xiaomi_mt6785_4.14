@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: 'Flavors to build: vanilla, apatch, folkpatch, ksu or all (comma/space-separated, e.g. ksu,vanilla)'
+        description: 'Flavors to build: vanilla, apatch, folkpatch, ksu, all, or manager (comma/space-separated, e.g. ksu,vanilla or manager)'
         required: true
         default: 'ksu'
         type: string
@@ -38,6 +38,7 @@ jobs:
     outputs:
       matrix: ${{ steps.gen.outputs.matrix }}
       multi: ${{ steps.gen.outputs.multi }}
+      has_kernel: ${{ steps.gen.outputs.has_kernel }}
       gofile_folder: ${{ steps.gofolder.outputs.folder }}
       gofile_folder_link: ${{ steps.gofolder.outputs.link }}
     steps:
@@ -55,11 +56,14 @@ jobs:
 
           raw = target or "ksu"
           picked = []
+          manager_only = False
           for tok in re.split(r"[\s,]+", raw.strip()):
               if not tok:
                   continue
               tok = aliases.get(tok, tok)
-              if tok == "all":
+              if tok == "manager":
+                  manager_only = True
+              elif tok == "all":
                   for r in all_roots:
                       if r not in picked:
                           picked.append(r)
@@ -67,18 +71,19 @@ jobs:
                   if tok not in picked:
                       picked.append(tok)
               else:
-                  print(f"::error::Unknown flavor: {tok} (valid: {" ".join(all_roots)} all)", file=sys.stderr)
+                  print(f"::error::Unknown flavor: {tok} (valid: {" ".join(all_roots)} all manager)", file=sys.stderr)
                   sys.exit(1)
 
-          if not picked:
+          if not picked and not manager_only:
               picked = ["vanilla"]
 
           items = [{"root": r, "id": r} for r in picked]
           out = json.dumps(items)
           multi = "true" if len(items) > 1 else "false"
-          print(f"matrix={out} multi={multi}")
+          has_kernel = "true" if items else "false"
+          print(f"matrix={out} multi={multi} has_kernel={has_kernel}")
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-              f.write(f"matrix={out}\nmulti={multi}\n")
+              f.write(f"matrix={out}\nmulti={multi}\nhas_kernel={has_kernel}\n")
           '
 
       - name: Create shared Gofile folder for multi-flavor builds
@@ -127,6 +132,7 @@ jobs:
   build:
     name: ${{ matrix.id }}
     needs: matrix-prep
+    if: needs.matrix-prep.outputs.has_kernel == 'true'
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
