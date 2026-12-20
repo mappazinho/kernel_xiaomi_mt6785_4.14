@@ -2,7 +2,7 @@
 "kernel": "カーネル",
 "Language": "言語",
 "Can't reach the kernel": "カーネルに接続できません",
-"Commands as root didn't run. Check that the manager has root access and the PoxaSuzaku module is enabled, then try again.": "root権限のコマンドを実行できませんでした。マネージャーにroot権限があり、PoxaSuzakuモジュールが有効になっているか確認してから、もう一度お試しください。",
+"Commands as root didn't run. Check that the manager has root access and the Ultima module is enabled, then try again.": "root権限のコマンドを実行できませんでした。マネージャーにroot権限があり、Ultimaモジュールが有効になっているか確認してから、もう一度お試しください。",
 "Try again": "再試行",
 "Failsafe tripped": "フェイルセーフが作動しました",
 "Dismiss": "閉じる",
@@ -276,5 +276,16 @@
 "Turn the slowdown off?": "減速をオフにしますか？",
 "The phone then asks for full speed, GPU overclock included, down to 0%. A worn battery may not keep up, and the phone can freeze or turn off.": "GPU オーバークロックも含め、0% まで全速で動作します。劣化したバッテリーでは電力が足りず、フリーズや電源断が起きることがあります。",
 "Turn off": "オフにする",
-"EROFS threads turned off: the phone froze or was forced to restart while they were on": "EROFS スレッドをオフにしました：オンの間にフリーズまたは強制再起動が起きました"
+"EROFS threads turned off: the phone froze or was forced to restart while they were on": "EROFS スレッドをオフにしました：オンの間にフリーズまたは強制再起動が起きました",
+"stats": "の統計",
+"your way": "調整しましょう",
+"Stat categories": "Stat categories",
+"System": "System",
+"Memory": "Memory",
+"ZRAM": "ZRAM",
+"Available": "Available",
+"Total": "Total",
+"Compressed": "Compressed",
+"Disk size": "Disk size",
+"Power": "Power"
 }

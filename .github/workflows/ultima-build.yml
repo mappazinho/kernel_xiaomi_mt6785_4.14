@@ -471,7 +471,7 @@ jobs:
           gh release upload "$RELEASE_TAG" "$ZIP_PATH" build/Image.gz-dtb --clobber -R "$GITHUB_REPOSITORY"
 
   manager:
-    name: PoxaSuzaku Manager module
+    name: Ultima Manager module
     needs: matrix-prep
     runs-on: ubuntu-24.04
     env:
@@ -487,12 +487,12 @@ jobs:
       - name: Module zip
         run: |
           set -euo pipefail
-          V="$(sed -n 's/^version=//p' poxa-manager/module.prop)"
-          Z="PoxaSuzaku-Manager-${V}-$(date -u +%Y%m%d)-${GITHUB_SHA::8}"
-          if grep -rlI $'\r' poxa-manager; then echo '::error::CRLF in the module'; exit 1; fi
-          for f in poxa-manager/*.sh; do sh -n "$f"; done
-          sed -i "s/^builddate=.*/builddate=$(date -u '+%-d %b %Y')/" poxa-manager/module.prop
-          (cd poxa-manager && zip -qr9 "../${Z}.zip" .)
+          V="$(sed -n 's/^version=//p' ultima-manager/module.prop)"
+          Z="Ultima-Manager-${V}-$(date -u +%Y%m%d)-${GITHUB_SHA::8}"
+          if grep -rlI $'\r' ultima-manager; then echo '::error::CRLF in the module'; exit 1; fi
+          for f in ultima-manager/*.sh; do sh -n "$f"; done
+          sed -i "s/^builddate=.*/builddate=$(date -u '+%-d %b %Y')/" ultima-manager/module.prop
+          (cd ultima-manager && zip -qr9 "../${Z}.zip" .)
           sha256sum "${Z}.zip"
           echo "ZIP=${Z}" >> "$GITHUB_ENV"
 

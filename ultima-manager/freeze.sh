@@ -85,7 +85,7 @@ export)
 		t=${b%%-*}
 		w=${b#*-}
 		# the time goes first, so a file manager sorts them
-		cp "$f" "$OUT/PoxaSuzaku-freeze-$(date -d @$t +%Y%m%d-%H%M%S)-${w%%-*}.tar.gz" || exit 1
+		cp "$f" "$OUT/Ultima-freeze-$(date -d @$t +%Y%m%d-%H%M%S)-${w%%-*}.tar.gz" || exit 1
 		n=$((n + 1))
 	done
 	echo "copied $n"

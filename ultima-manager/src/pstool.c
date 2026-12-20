@@ -1,4 +1,4 @@
-/* pstool: proximity helper for the PoxaSuzaku manager, via the /dev/als_ps factory ioctls.
+/* pstool: proximity helper for the Ultima manager, via the /dev/als_ps factory ioctls.
  * pstool read       one raw reading
  * pstool hold S     sensor on for S seconds, off at the end or on SIGTERM/SIGINT
  * pstool sample S   sensor on, a raw reading every 100 ms for S seconds, then off */

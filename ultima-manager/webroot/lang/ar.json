@@ -2,7 +2,7 @@
 "kernel": "النواة",
 "Language": "اللغة",
 "Can't reach the kernel": "تعذّر الوصول إلى النواة",
-"Commands as root didn't run. Check that the manager has root access and the PoxaSuzaku module is enabled, then try again.": "لم تُنفَّذ الأوامر بصلاحيات الجذر. تحقّق من أن المدير يملك صلاحية الجذر وأن وحدة PoxaSuzaku مفعّلة، ثم حاول مجددًا.",
+"Commands as root didn't run. Check that the manager has root access and the Ultima module is enabled, then try again.": "لم تُنفَّذ الأوامر بصلاحيات الجذر. تحقّق من أن المدير يملك صلاحية الجذر وأن وحدة Ultima مفعّلة، ثم حاول مجددًا.",
 "Try again": "أعد المحاولة",
 "Failsafe tripped": "تفعّلت آلية الحماية",
 "Dismiss": "إغلاق",
@@ -276,5 +276,16 @@
 "Turn the slowdown off?": "إيقاف الإبطاء؟",
 "The phone then asks for full speed, GPU overclock included, down to 0%. A worn battery may not keep up, and the phone can freeze or turn off.": "سيطلب الهاتف السرعة الكاملة، ومنها رفع تردد GPU، حتى 0%. قد لا تتحمل البطارية المتهالكة ذلك، فيتجمد الهاتف أو ينطفئ.",
 "Turn off": "إيقاف",
-"EROFS threads turned off: the phone froze or was forced to restart while they were on": "أُوقفت خيوط EROFS: تجمّد الهاتف أو أُعيد تشغيله قسرًا أثناء عملها"
+"EROFS threads turned off: the phone froze or was forced to restart while they were on": "أُوقفت خيوط EROFS: تجمّد الهاتف أو أُعيد تشغيله قسرًا أثناء عملها",
+"stats": "الجهاز",
+"your way": "بطريقتك",
+"Stat categories": "Stat categories",
+"System": "System",
+"Memory": "Memory",
+"ZRAM": "ZRAM",
+"Available": "Available",
+"Total": "Total",
+"Compressed": "Compressed",
+"Disk size": "Disk size",
+"Power": "Power"
 }

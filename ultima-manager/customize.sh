@@ -2,9 +2,9 @@ SKIPUNZIP=0
 . "$MODPATH/common.sh"
 defaults
 if [ -e "$P/gpu_oc" ] || [ -e "$P/ps_mode" ]; then
-	ui_print "- PoxaSuzaku kernel found: $(uname -r)"
+	ui_print "- Ultima kernel found: $(uname -r)"
 else
-	ui_print "! This kernel has no PoxaSuzaku switches (/sys/module/poxa)"
+	ui_print "! This kernel has no Ultima switches (/sys/module/poxa)"
 	ui_print "! The module installs, but the switches stay unavailable"
 fi
 ui_print "- Settings: $CONF (kept across module updates)"

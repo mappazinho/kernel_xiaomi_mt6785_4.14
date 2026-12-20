@@ -2,7 +2,7 @@
 "kernel": "kernel",
 "Language": "Wika",
 "Can't reach the kernel": "Hindi maabot ang kernel",
-"Commands as root didn't run. Check that the manager has root access and the PoxaSuzaku module is enabled, then try again.": "Hindi tumakbo ang mga utos bilang root. Tiyaking may root access ang manager at naka-enable ang PoxaSuzaku module, pagkatapos subukan ulit.",
+"Commands as root didn't run. Check that the manager has root access and the Ultima module is enabled, then try again.": "Hindi tumakbo ang mga utos bilang root. Tiyaking may root access ang manager at naka-enable ang Ultima module, pagkatapos subukan ulit.",
 "Try again": "Subukan ulit",
 "Failsafe tripped": "Na-trigger ang failsafe",
 "Dismiss": "Isara",
@@ -276,5 +276,16 @@
 "Turn the slowdown off?": "I-off ang pagbagal?",
 "The phone then asks for full speed, GPU overclock included, down to 0%. A worn battery may not keep up, and the phone can freeze or turn off.": "Hihingi ang telepono ng buong bilis, kasama ang GPU overclock, hanggang 0%. Maaaring hindi makasabay ang lumang baterya, at mag-freeze o mamatay ang telepono.",
 "Turn off": "I-off",
-"EROFS threads turned off: the phone froze or was forced to restart while they were on": "In-off ang mga EROFS thread: nag-freeze o sapilitang na-restart ang telepono habang naka-on ang mga ito"
+"EROFS threads turned off: the phone froze or was forced to restart while they were on": "In-off ang mga EROFS thread: nag-freeze o sapilitang na-restart ang telepono habang naka-on ang mga ito",
+"stats": "stats",
+"your way": "ayon sa gusto mo",
+"Stat categories": "Stat categories",
+"System": "System",
+"Memory": "Memory",
+"ZRAM": "ZRAM",
+"Available": "Available",
+"Total": "Total",
+"Compressed": "Compressed",
+"Disk size": "Disk size",
+"Power": "Power"
 }

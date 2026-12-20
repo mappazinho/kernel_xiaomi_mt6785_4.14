@@ -2,7 +2,7 @@
 "kernel": "内核",
 "Language": "语言",
 "Can't reach the kernel": "无法连接内核",
-"Commands as root didn't run. Check that the manager has root access and the PoxaSuzaku module is enabled, then try again.": "无法执行 root 命令。请确认管理器已获得 root 权限且 PoxaSuzaku 模块已启用，然后重试。",
+"Commands as root didn't run. Check that the manager has root access and the Ultima module is enabled, then try again.": "无法执行 root 命令。请确认管理器已获得 root 权限且 Ultima 模块已启用，然后重试。",
 "Try again": "重试",
 "Failsafe tripped": "安全保护已触发",
 "Dismiss": "关闭",
@@ -276,5 +276,16 @@
 "Turn the slowdown off?": "关闭降速？",
 "The phone then asks for full speed, GPU overclock included, down to 0%. A worn battery may not keep up, and the phone can freeze or turn off.": "手机会一直以全速运行（包括 GPU 超频），直到电量 0%。老化的电池可能跟不上，手机可能卡死或关机。",
 "Turn off": "关闭",
-"EROFS threads turned off: the phone froze or was forced to restart while they were on": "EROFS 线程已关闭：开启期间手机卡死或被强制重启"
+"EROFS threads turned off: the phone froze or was forced to restart while they were on": "EROFS 线程已关闭：开启期间手机卡死或被强制重启",
+"stats": "状态",
+"your way": "方式调校",
+"Stat categories": "Stat categories",
+"System": "System",
+"Memory": "Memory",
+"ZRAM": "ZRAM",
+"Available": "Available",
+"Total": "Total",
+"Compressed": "Compressed",
+"Disk size": "Disk size",
+"Power": "Power"
 }

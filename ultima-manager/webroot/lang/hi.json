@@ -2,7 +2,7 @@
 "kernel": "कर्नेल",
 "Language": "भाषा",
 "Can't reach the kernel": "कर्नेल तक पहुँच नहीं हो पा रही",
-"Commands as root didn't run. Check that the manager has root access and the PoxaSuzaku module is enabled, then try again.": "रूट कमांड नहीं चले। जाँचें कि मैनेजर के पास रूट एक्सेस है और PoxaSuzaku मॉड्यूल चालू है, फिर दोबारा कोशिश करें।",
+"Commands as root didn't run. Check that the manager has root access and the Ultima module is enabled, then try again.": "रूट कमांड नहीं चले। जाँचें कि मैनेजर के पास रूट एक्सेस है और Ultima मॉड्यूल चालू है, फिर दोबारा कोशिश करें।",
 "Try again": "फिर से कोशिश करें",
 "Failsafe tripped": "फ़ेलसेफ़ सक्रिय हो गया",
 "Dismiss": "बंद करें",
@@ -276,5 +276,16 @@
 "Turn the slowdown off?": "गति घटाना बंद करें?",
 "The phone then asks for full speed, GPU overclock included, down to 0%. A worn battery may not keep up, and the phone can freeze or turn off.": "फ़ोन तब 0% तक पूरी गति माँगेगा, GPU ओवरक्लॉक समेत। पुरानी बैटरी शायद साथ न दे पाए, और फ़ोन फ़्रीज़ या बंद हो सकता है।",
 "Turn off": "बंद करें",
-"EROFS threads turned off: the phone froze or was forced to restart while they were on": "EROFS थ्रेड बंद किए गए: इनके चालू रहते फ़ोन फ़्रीज़ हुआ या ज़बरदस्ती रीस्टार्ट किया गया"
+"EROFS threads turned off: the phone froze or was forced to restart while they were on": "EROFS थ्रेड बंद किए गए: इनके चालू रहते फ़ोन फ़्रीज़ हुआ या ज़बरदस्ती रीस्टार्ट किया गया",
+"stats": "के आँकड़े।",
+"your way": "बदलें।",
+"Stat categories": "Stat categories",
+"System": "System",
+"Memory": "Memory",
+"ZRAM": "ZRAM",
+"Available": "Available",
+"Total": "Total",
+"Compressed": "Compressed",
+"Disk size": "Disk size",
+"Power": "Power"
 }
