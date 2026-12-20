@@ -22,7 +22,7 @@ ACTION="${1:-all}"
 
 # Kernel Branding & Versioning (Fully customizable via environment or build script)
 KERNEL_NAME="${KERNEL_NAME:-Ultima}"
-KERNEL_VERSION="${KERNEL_VERSION:-2.0}"
+KERNEL_VERSION="${KERNEL_VERSION:-dev}"
 DEVICE_NAME="${DEVICE_NAME:-Redmi Note 8 Pro}"
 DEVICE_CODENAME="${DEVICE_CODENAME:-begonia}"
 MAINTAINER="${MAINTAINER:-Ultima}"
@@ -914,7 +914,6 @@ package_zip() {
         echo " Variant: $VARIANT (patches: $APPLIED_PATCHES)"
         echo " Commit ID: $COMMIT_HASH"
         echo " Maintainer: $MAINTAINER"
-        echo " Motto: We aim for stability, not for anything else."
         echo " Linux: v$kver | Date: $COMMIT_DATE"
         echo " Toolchain: $toolchain_ver"
         echo " Defconfig: $DEFCONFIG (APatch ready)"
@@ -978,329 +977,9 @@ dump_boot;
 
 ## Ramdisk enhancements
 if [ -d "\$RAMDISK" ]; then
-    ui_print " [*] Injecting memory enhancement & gaming mode into ramdisk...";
+    ui_print " [*] Adding the root manager installer to the ramdisk...";
 
-    # 1. iOS-Style On-Demand Compressed Memory Management
-    cat << 'RC_EOF' > \$RAMDISK/init.memory_enhanced.rc
-# Ultima adaptive memory (HarmonyOS EROFS-cache + MGLRU lesson, 4.14-safe):
-# - swappiness 100: anon -> per-CPU zstd ZRAM (no LMK kills, 85% fewer kills lesson)
-# - watermark 150: early kswapd fits 8.3ms frame budget (gaming raises to 200, powersave drops to 100)
-# - page-cluster 0: no swap readahead (ZRAM random; readahead wastes CPU/RAM)
-# - vfs pressure 50: retain dentries for instant launch (EROFS block-cache lesson)
-# - dirty 20/10: throughput (gaming tightens to 10/5 for latency)
-# Kernel gaming_mode switches these per-mode; boot sets balanced baseline.
-on boot
-    write /proc/sys/vm/watermark_scale_factor 150
-    write /proc/sys/vm/page-cluster 0
-    write /proc/sys/vm/vfs_cache_pressure 50
-    write /proc/sys/vm/swappiness 100
-    write /proc/sys/vm/dirty_ratio 20
-    write /proc/sys/vm/dirty_background_ratio 10
-    write /proc/sys/vm/dirty_expire_centisecs 1500
-    write /proc/sys/vm/dirty_writeback_centisecs 300
-    write /proc/sys/vm/stat_interval 10
-
-    # Advanced CFS & Interactivity Tunables (FreeBSD ULE / Windows NT Dynamic Boost)
-    write /proc/sys/kernel/sched_latency_ns 3000000
-    write /proc/sys/kernel/sched_min_granularity_ns 300000
-    write /proc/sys/kernel/sched_wakeup_granularity_ns 250000
-    write /proc/sys/kernel/sched_sync_hint_enable 1
-
-    # Low-latency high-throughput networking & Fair Queueing for BBR
-    write /proc/sys/net/core/default_qdisc fq
-    write /proc/sys/net/ipv4/tcp_congestion_control bbr
-    write /proc/sys/net/ipv4/tcp_fastopen 3
-    write /proc/sys/net/ipv4/tcp_slow_start_after_idle 0
-    write /proc/sys/net/ipv4/tcp_tw_reuse 1
-    write /proc/sys/net/ipv4/tcp_autocorking 0
-    write /proc/sys/net/ipv4/tcp_notsent_lowat 16384
-    write /proc/sys/net/ipv4/tcp_rmem "4096 87380 6291456"
-    write /proc/sys/net/ipv4/tcp_wmem "4096 65536 6291456"
-    write /proc/sys/net/ipv4/tcp_ecn 1
-    write /proc/sys/net/ipv4/tcp_syncookies 1
-    write /proc/sys/net/core/netdev_max_backlog 5000
-
-on property:sys.boot_completed=1
-    write /sys/block/zram0/comp_algorithm zstd
-    write /sys/block/zram0/max_comp_streams 8
-    write /proc/sys/vm/watermark_scale_factor 150
-    write /proc/sys/vm/page-cluster 0
-    write /proc/sys/vm/vfs_cache_pressure 50
-    write /proc/sys/vm/swappiness 100
-    write /proc/sys/vm/dirty_ratio 20
-    write /proc/sys/vm/dirty_background_ratio 10
-    write /proc/sys/vm/dirty_expire_centisecs 1500
-    write /proc/sys/vm/dirty_writeback_centisecs 300
-    write /proc/sys/vm/stat_interval 10
-    write /proc/sys/kernel/sched_latency_ns 3000000
-    write /proc/sys/kernel/sched_min_granularity_ns 300000
-    write /proc/sys/kernel/sched_wakeup_granularity_ns 250000
-    write /proc/sys/net/core/default_qdisc fq
-    write /proc/sys/net/ipv4/tcp_congestion_control bbr
-    write /proc/sys/net/ipv4/tcp_autocorking 0
-    write /proc/sys/net/ipv4/tcp_notsent_lowat 16384
-    write /proc/sys/net/ipv4/tcp_rmem "4096 87380 6291456"
-    write /proc/sys/net/ipv4/tcp_wmem "4096 65536 6291456"
-RC_EOF
-    chmod 644 \$RAMDISK/init.memory_enhanced.rc
-
-    # 2. Zero Frame-Drop Gaming Mode, Real Colors Calibration & ROM Performance Mode Triggers
-    cat << 'RC_EOF' > \$RAMDISK/init.gaming.rc
-# Gaming Mode & iOS Display Init Script for Redmi Note 8 Pro (begonia)
-# Triggers full gaming performance optimizations and color profiles
-
-on boot
-    chmod 0644 /proc/perfmgr/gaming_mode
-    chmod 0644 /sys/kernel/gaming_mode
-    chmod 0644 /proc/perfmgr/true_tone
-    chmod 0644 /sys/kernel/true_tone
-    chmod 0644 /proc/perfmgr/color_mode
-    chmod 0644 /sys/kernel/color_mode
-    chmod 0644 /proc/perfmgr/hbm_mode
-    chmod 0644 /sys/kernel/hbm_mode
-    # Ultima standout safe-rootless torch: 0666 by design so stock
-    # flashlight apps work without root; hardware guards
-    # (325mA clamp, 20ms anti-strobe, 5-min timeout) in driver.
-    chmod 0666 /proc/perfmgr/torch_brightness
-    chmod 0666 /proc/perfmgr/flashlight_brightness
-    chmod 0444 /proc/perfmgr/torch_info
-    chmod 0444 /proc/perfmgr/profile
-    chmod 0666 /sys/kernel/torch_brightness
-    chmod 0666 /sys/kernel/flashlight_brightness
-    chmod 0666 /sys/devices/platform/flashlights_mt6360/torchbrightness
-    chmod 0644 /proc/perfmgr/camera_profile
-    chmod 0644 /sys/kernel/camera_profile
-    chmod 0644 /proc/perfmgr/slog3
-    chmod 0644 /sys/kernel/slog3
-    chmod 0644 /proc/perfmgr/camera_4k60
-    chmod 0644 /sys/kernel/camera_4k60
-    # Universal USB OTG: keep every adapter working plug-and-play.
-    # Directory needs +x to enumerate; device nodes stay world-
-    # accessible so DACs/serial/ethernet/iPhone tethering just work.
-    chmod 0755 /dev/bus/usb
-    chmod 0666 /dev/bus/usb/*/* 2>/dev/null || true
-    chmod 0666 /dev/ttyUSB0
-    chmod 0666 /dev/ttyUSB1
-    chmod 0666 /dev/ttyUSB2
-    chmod 0666 /dev/ttyUSB3
-    chmod 0666 /dev/ttyACM0
-    chmod 0666 /dev/ttyACM1
-    chmod 0644 /proc/perfmgr/touch_game_mode
-    chmod 0644 /proc/perfmgr/touch_sensitivity
-    chmod 0664 /sys/class/touch/touch_dev/touch_game_mode
-    chmod 0664 /sys/class/touch/touch_dev/touch_sensitivity
-    chmod 0644 /proc/perfmgr/headphone_gain
-    chmod 0644 /sys/kernel/sound_control/headphone_gain
-    chmod 0644 /proc/perfmgr/mic_gain
-    chmod 0644 /sys/kernel/sound_control/mic_gain
-    chmod 0644 /proc/perfmgr/vibrator_strength
-    chmod 0644 /proc/perfmgr/wakelock_blocker
-    chmod 0644 /proc/perfmgr/fast_charge
-    chmod 0644 /proc/perfmgr/dt2w
-    chmod 0644 /sys/android_touch/doubletap2wake
-    chmod 0644 /proc/perfmgr/dynamic_fsync
-    chmod 0644 /sys/kernel/dynamic_fsync/dynamic_fsync
-    chmod 0644 /sys/module/task_turbo/parameters/feats
-    chmod 0644 /proc/perfmgr/battery_bypass
-    chmod 0644 /proc/perfmgr/battery_limit
-    chmod 0444 /proc/perfmgr/battery_status
-    chmod 0644 /sys/module/ged/parameters/gx_game_mode
-    chmod 0644 /sys/module/ged/parameters/gx_boost_on
-    chmod 0644 /sys/module/ged/parameters/boost_gpu_enable
-    chmod 0644 /sys/module/ged/parameters/gx_force_cpu_boost
-    write /sys/module/ged/parameters/boost_gpu_enable 1
-    write /proc/perfmgr/true_tone 1
-    write /proc/perfmgr/color_mode 1
-    write /proc/perfmgr/fast_charge 1
-
-    # MIUI / HyperOS 3 memory swap & xswapd cgroup nodes (restricted to root & system)
-    chown root system /dev/memcg/memory.xswapd.quota
-    chown root system /dev/memcg/memory.xswapd.enable
-    chown root system /dev/memcg/memory.xswapd.score
-    chown root system /dev/memcg/memory.xswapd.refaults
-    chown root system /dev/memcg/memory.xswapd.reclaim
-    chown root system /dev/memcg/apps/memory.xswapd.quota
-    chown root system /dev/memcg/apps/memory.xswapd.score
-    chown root system /dev/memcg/apps/memory.xswapd.refaults
-    chmod 0664 /dev/memcg/memory.xswapd.quota
-    chmod 0664 /dev/memcg/memory.xswapd.enable
-    chmod 0664 /dev/memcg/memory.xswapd.score
-    chmod 0444 /dev/memcg/memory.xswapd.refaults
-    chmod 0664 /dev/memcg/memory.xswapd.reclaim
-    chmod 0664 /dev/memcg/apps/memory.xswapd.quota
-    chmod 0664 /dev/memcg/apps/memory.xswapd.score
-    chmod 0444 /dev/memcg/apps/memory.xswapd.refaults
-    chown root system /sys/kernel/xswapd/* 2>/dev/null || true
-    chmod 0664 /sys/kernel/xswapd/enabled 2>/dev/null || true
-    chmod 0664 /sys/kernel/xswapd/trigger 2>/dev/null || true
-    chmod 0664 /sys/kernel/xswapd/watermark_kb 2>/dev/null || true
-    chmod 0664 /sys/kernel/xswapd/min_score 2>/dev/null || true
-    chmod 0664 /sys/kernel/xswapd/max_scan_pages 2>/dev/null || true
-    chmod 0664 /sys/kernel/xswapd/refault_threshold 2>/dev/null || true
-    chmod 0664 /sys/kernel/xswapd/interval_ms 2>/dev/null || true
-    chmod 0444 /sys/kernel/xswapd/reclaimed_pages 2>/dev/null || true
-    chmod 0444 /sys/kernel/xswapd/status 2>/dev/null || true
-
-    # Default flash storage readahead to 128KB for smooth capture and I/O
-    write /sys/block/sda/queue/read_ahead_kb 128
-    write /sys/block/sdb/queue/read_ahead_kb 128
-    write /sys/block/sdc/queue/read_ahead_kb 128
-    write /sys/block/mmcblk0/queue/read_ahead_kb 128
-
-    # Flash storage queue tuning: mq-deadline flash tuning, allow bio request merging and enable affinity
-    write /sys/block/sda/queue/scheduler mq-deadline
-    write /sys/block/sda/queue/iosched/read_expire 250
-    write /sys/block/sda/queue/iosched/write_expire 1500
-    write /sys/block/sda/queue/iosched/fifo_batch 8
-    write /sys/block/sda/queue/rq_affinity 2
-    write /sys/block/sda/queue/iostats 0
-    write /sys/block/sda/queue/add_random 0
-    write /sys/block/sda/queue/nomerges 0
-    write /sys/block/sda/queue/nr_requests 128
-    write /sys/block/sdb/queue/scheduler mq-deadline
-    write /sys/block/sdb/queue/iosched/read_expire 250
-    write /sys/block/sdb/queue/iosched/write_expire 1500
-    write /sys/block/sdb/queue/iosched/fifo_batch 8
-    write /sys/block/sdb/queue/rq_affinity 2
-    write /sys/block/sdb/queue/iostats 0
-    write /sys/block/sdb/queue/add_random 0
-    write /sys/block/sdb/queue/nomerges 0
-    write /sys/block/sdb/queue/nr_requests 128
-    write /sys/block/sdc/queue/scheduler mq-deadline
-    write /sys/block/sdc/queue/iosched/read_expire 250
-    write /sys/block/sdc/queue/iosched/write_expire 1500
-    write /sys/block/sdc/queue/iosched/fifo_batch 8
-    write /sys/block/sdc/queue/rq_affinity 2
-    write /sys/block/sdc/queue/iostats 0
-    write /sys/block/sdc/queue/add_random 0
-    write /sys/block/sdc/queue/nomerges 0
-    write /sys/block/sdc/queue/nr_requests 128
-    write /sys/block/mmcblk0/queue/scheduler mq-deadline
-    write /sys/block/mmcblk0/queue/iosched/read_expire 250
-    write /sys/block/mmcblk0/queue/iosched/write_expire 1500
-    write /sys/block/mmcblk0/queue/iosched/fifo_batch 8
-    write /sys/block/mmcblk0/queue/rq_affinity 2
-    write /sys/block/mmcblk0/queue/iostats 0
-    write /sys/block/mmcblk0/queue/add_random 0
-    write /sys/block/mmcblk0/queue/nomerges 0
-    write /sys/block/mmcblk0/queue/nr_requests 128
-
-    # Flash storage health permissions
-    chmod 0444 /proc/ufs_health
-    chmod 0444 /sys/bus/platform/devices/11270000.ufshci/dump_health
-    chmod 0444 /sys/bus/platform/devices/11270000.ufshci/health
-    chmod 0444 /sys/bus/platform/devices/11270000.ufshci/health_remaining_pct
-    chmod 0444 /sys/bus/platform/devices/11270000.ufshci/life_time_a
-    chmod 0444 /sys/bus/platform/devices/11270000.ufshci/life_time_b
-    chmod 0444 /sys/bus/platform/devices/11270000.ufshci/pre_eol_info
-    chmod 0444 /sys/bus/platform/devices/11270000.ufshci/product_name
-    chmod 0444 /sys/bus/platform/devices/11270000.ufshci/product_revision
-    chmod 0444 /sys/bus/platform/devices/11270000.ufshci/manufacturer_id
-
-# ROM Performance Mode / Game Space Active
-on property:persist.sys.power_mode_perf=1
-    write /proc/perfmgr/gaming_mode 1
-    write /proc/net/wlan/setCAM "CAM 1"
-    write /sys/block/sda/queue/read_ahead_kb 512
-    write /sys/block/sdb/queue/read_ahead_kb 512
-    write /sys/block/sdc/queue/read_ahead_kb 512
-    write /sys/block/mmcblk0/queue/read_ahead_kb 512
-
-on property:persist.sys.power_mode_perf=0
-    write /proc/perfmgr/gaming_mode 0
-    write /proc/net/wlan/setCAM "CAM 0"
-    write /sys/block/sda/queue/read_ahead_kb 128
-    write /sys/block/sdb/queue/read_ahead_kb 128
-    write /sys/block/sdc/queue/read_ahead_kb 128
-    write /sys/block/mmcblk0/queue/read_ahead_kb 128
-
-# Ultra Power Saver Mode (AOSP / LineageOS Battery Saver)
-on property:persist.sys.power_mode_perf=-1
-    write /proc/perfmgr/gaming_mode -1
-    write /proc/net/wlan/setCAM "CAM 0"
-    write /sys/block/sda/queue/read_ahead_kb 128
-    write /sys/block/sdb/queue/read_ahead_kb 128
-    write /sys/block/sdc/queue/read_ahead_kb 128
-    write /sys/block/mmcblk0/queue/read_ahead_kb 128
-
-# LineageOS Performance Profile (0=power_save, 1=balanced, 2=performance)
-on property:sys.perf.profile=2
-    setprop persist.sys.power_mode_perf 1
-
-on property:sys.perf.profile=1
-    setprop persist.sys.power_mode_perf 0
-
-on property:sys.perf.profile=0
-    setprop persist.sys.power_mode_perf -1
-
-# Android Battery Saver Global Low Power mode
-on property:settings.global.low_power=1
-    setprop persist.sys.power_mode_perf -1
-
-on property:settings.global.low_power=0
-    setprop persist.sys.power_mode_perf 0
-
-# GameSpace Mode (AOSP / Chaldea GameSpace)
-on property:sys.gamespace.mode=1
-    setprop persist.sys.power_mode_perf 1
-
-on property:sys.gamespace.mode=0
-    setprop persist.sys.power_mode_perf 0
-
-on property:sys.gamespace.in_game=1
-    setprop persist.sys.power_mode_perf 1
-
-on property:sys.gamespace.in_game=0
-    setprop persist.sys.power_mode_perf 0
-
-# AOSP / PixelOS / LineageOS libperfmgr PowerHAL trigger
-on property:vendor.powerhal.state=SUSTAINED_PERFORMANCE
-    setprop persist.sys.power_mode_perf 1
-
-on property:vendor.powerhal.state=""
-    setprop persist.sys.power_mode_perf 0
-
-# MIUI / HyperOS Performance Mode trigger
-on property:persist.sys.perf_mode=1
-    setprop persist.sys.power_mode_perf 1
-
-on property:persist.sys.perf_mode=0
-    setprop persist.sys.power_mode_perf 0
-
-# Direct debug toggle
-on property:debug.gaming.mode=1
-    setprop persist.sys.power_mode_perf 1
-
-on property:debug.gaming.mode=0
-    setprop persist.sys.power_mode_perf 0
-RC_EOF
-    chmod 644 \$RAMDISK/init.gaming.rc
-
-    # 3. Smart Battery Guard & Direct Power Bypass Charging
-    cat << 'RC_EOF' > \$RAMDISK/init.battery_guard.rc
-# Smart Battery Guard & Direct Power Bypass Charging for Redmi Note 8 Pro (begonia)
-on boot
-    chmod 0664 /sys/kernel/battery_protection/bypass_mode
-    chmod 0664 /sys/kernel/battery_protection/charge_limit
-    chmod 0664 /sys/kernel/battery_protection/thermal_guard
-    chmod 0664 /sys/kernel/battery_protection/temp_limit
-    chmod 0444 /sys/kernel/battery_protection/status
-    chmod 0444 /sys/kernel/battery_protection/battery_soc
-    chmod 0444 /sys/kernel/battery_protection/battery_temp
-
-    # Default: Full charge (100%), thermal guard disabled (0) so JEITA handles protection without artificial stopping
-    write /sys/kernel/battery_protection/charge_limit 100
-    write /sys/kernel/battery_protection/thermal_guard 0
-    write /sys/kernel/battery_protection/temp_limit 48
-
-    # True Tone System Default (Calibrated Liquid Retina D65)
-    chmod 0644 /proc/perfmgr/true_tone
-    chmod 0644 /sys/kernel/true_tone
-    write /proc/perfmgr/true_tone 1
-RC_EOF
-    chmod 644 \$RAMDISK/init.battery_guard.rc
-
-    # 4. One-shot first-boot installer for the bundled root manager APK.
+    # One-shot first-boot installer for the bundled root manager APK.
     if [ -f "\$AKHOME/ultima_root_install.sh" ]; then
         cp -f "\$AKHOME/ultima_root_install.sh" "\$RAMDISK/ultima_root_install.sh";
         chmod 755 "\$RAMDISK/ultima_root_install.sh";
@@ -1321,10 +1000,7 @@ RC_EOF
     fi
 
     if [ -f "\$RAMDISK/init.rc" ]; then
-        insert_line init.rc "init.memory_enhanced.rc" after "import /init.environ.rc" "import /init.memory_enhanced.rc";
-        insert_line init.rc "init.gaming.rc" after "import /init.memory_enhanced.rc" "import /init.gaming.rc";
-        insert_line init.rc "init.battery_guard.rc" after "import /init.gaming.rc" "import /init.battery_guard.rc";
-        [ -f "\$RAMDISK/init.ultima_root.rc" ] && insert_line init.rc "init.ultima_root.rc" after "import /init.battery_guard.rc" "import /init.ultima_root.rc";
+        [ -f "\$RAMDISK/init.ultima_root.rc" ] && insert_line init.rc "init.ultima_root.rc" after "import /init.environ.rc" "import /init.ultima_root.rc";
     fi
 fi
 
@@ -1396,8 +1072,6 @@ ui_print " ";
 ui_print " ============================================";
 ui_print "   ${kernel_name_upper} ${version_name_upper} ${KERNEL_VERSION} (${GIT_BRANCH}) INSTALLED!";
 ui_print "   Commit: ${COMMIT_HASH}";
-ui_print "   We aim for stability, not for anything else.";
-ui_print "      Reboot and enjoy solid stability.      ";
 ui_print " ============================================";
 ui_print " ";
 ## end install

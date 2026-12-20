@@ -24,10 +24,15 @@ on:
         required: false
         default: false
         type: boolean
-      release_tag:
-        description: 'Release tag to attach assets to'
+      version:
+        description: 'Kernel version shown in the zip and installer (default: r<run number>)'
         required: false
-        default: 'v2.0.0'
+        default: ''
+        type: string
+      release_tag:
+        description: 'Release tag to attach assets to (default: v<version>)'
+        required: false
+        default: ''
         type: string
 
 permissions:
@@ -135,6 +140,7 @@ jobs:
         include: ${{ fromJson(needs.matrix-prep.outputs.matrix) }}
     env:
       KERNEL_NAME: Ultima
+      KERNEL_VERSION: ${{ inputs.version || (startsWith(github.ref, 'refs/tags/v') && github.ref_name) || format('r{0}', github.run_number) }}
       TC_ROOT: ${{ github.workspace }}/toolchains
       OUT_DIR: out
       TRB_CLANG_VER: TheRagingBeast TRB Clang 18.0.0 (17092023)
@@ -435,7 +441,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          RELEASE_TAG="${{ github.event.inputs.release_tag || 'v2.0.0' }}"
+          RELEASE_TAG="${{ github.event.inputs.release_tag }}"
+          RELEASE_TAG="${RELEASE_TAG:-v$KERNEL_VERSION}"
           if [[ "${{ github.event_name }}" == "push" && "${{ github.ref }}" == refs/tags/v* ]]; then
             RELEASE_TAG="${GITHUB_REF_NAME}"
           fi
