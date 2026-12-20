@@ -67,7 +67,7 @@ jobs:
                   if tok not in picked:
                       picked.append(tok)
               else:
-                  print(f"::error::Unknown flavor: {tok} (valid: {', '.join(all_roots)}, all)", file=sys.stderr)
+                  print(f"::error::Unknown flavor: {tok} (valid: {" ".join(all_roots)} all)", file=sys.stderr)
                   sys.exit(1)
 
           if not picked:
