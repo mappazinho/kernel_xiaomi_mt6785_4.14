@@ -468,3 +468,73 @@ jobs:
             RELEASE_TAG="${GITHUB_REF_NAME}"
           fi
           gh release upload "$RELEASE_TAG" "$ZIP_PATH" build/Image.gz-dtb --clobber -R "$GITHUB_REPOSITORY"
+
+  manager:
+    name: PoxaSuzaku Manager module
+    needs: matrix-prep
+    runs-on: ubuntu-24.04
+    env:
+      GOFILE_FOLDER_ID: ${{ needs.matrix-prep.outputs.gofile_folder }}
+      GOFILE_FOLDER_LINK: ${{ needs.matrix-prep.outputs.gofile_folder_link }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          submodules: false
+
+      - name: Module zip
+        run: |
+          set -euo pipefail
+          V="$(sed -n 's/^version=//p' poxa-manager/module.prop)"
+          Z="PoxaSuzaku-Manager-${V}-$(date -u +%Y%m%d)-${GITHUB_SHA::8}"
+          if grep -rlI $'\r' poxa-manager; then echo '::error::CRLF in the module'; exit 1; fi
+          for f in poxa-manager/*.sh; do sh -n "$f"; done
+          sed -i "s/^builddate=.*/builddate=$(date -u '+%-d %b %Y')/" poxa-manager/module.prop
+          (cd poxa-manager && zip -qr9 "../${Z}.zip" .)
+          sha256sum "${Z}.zip"
+          echo "ZIP=${Z}" >> "$GITHUB_ENV"
+
+      - name: Upload manager zip artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ZIP }}
+          path: ${{ env.ZIP }}.zip
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload manager zip to Gofile
+        id: gofile
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        env:
+          GOFILE_TOKEN: ${{ inputs.root == 'all' && secrets.GOFILE_TOKEN || '' }}
+        run: |
+          set -euo pipefail
+          args=(-F "file=@${ZIP}.zip;type=application/zip")
+          if [[ -n "${GOFILE_TOKEN:-}" ]]; then
+            args+=(-F "token=${GOFILE_TOKEN}")
+          fi
+          if [[ -n "${GOFILE_FOLDER_ID:-}" ]]; then
+            args+=(-F "folderId=${GOFILE_FOLDER_ID}")
+          fi
+          server="$(curl -fsSL https://api.gofile.io/servers | jq -r '.data.servers[0].name // empty')"
+          [[ -n "$server" ]] || server="store1"
+          link=""
+          for attempt in 1 2 3; do
+            response="$(curl -fsSL --retry 2 "https://${server}.gofile.io/contents/uploadfile" "${args[@]}" || true)"
+            link="$(printf '%s' "$response" | jq -r '.data.downloadPage // empty')"
+            [[ "$link" == https://* ]] && break
+            echo "::warning::Gofile attempt ${attempt} did not return a download page."
+            sleep 10
+          done
+          echo "link=${link}" >> "$GITHUB_OUTPUT"
+          echo "Gofile: ${link}"
+          if [[ -n "${link}" ]]; then
+            echo "::notice title=Gofile download::${link}"
+            if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+              printf '### Manager module Gofile\n%s\n' "${link}" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          else
+            echo "::warning title=Gofile::No download page returned; see manager zip artifact."
+          fi
