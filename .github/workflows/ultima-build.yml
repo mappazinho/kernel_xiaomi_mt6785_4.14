@@ -15,7 +15,7 @@ on:
           - ksu
           - all
       target:
-        description: 'Alternative target selector (optional)'
+        description: 'Flavors to build, comma/space-separated (e.g. ksu,vanilla); overrides root'
         required: false
         default: ''
         type: string
@@ -39,7 +39,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: build-${{ github.ref }}-${{ github.event.inputs.root || github.event.inputs.target || 'dispatch' }}
+  group: build-${{ github.ref }}-${{ github.event.inputs.target || github.event.inputs.root || 'dispatch' }}
   cancel-in-progress: true
 
 jobs:
@@ -48,6 +48,7 @@ jobs:
     runs-on: ubuntu-24.04
     outputs:
       matrix: ${{ steps.gen.outputs.matrix }}
+      multi: ${{ steps.gen.outputs.multi }}
       gofile_folder: ${{ steps.gofolder.outputs.folder }}
       gofile_folder_link: ${{ steps.gofolder.outputs.link }}
     steps:
@@ -58,37 +59,44 @@ jobs:
           INPUT_TARGET: ${{ inputs.target }}
         run: |
           python3 -c '
-          import json, os
+          import json, os, re, sys
 
           target = os.environ.get("INPUT_TARGET", "").strip().lower()
           root = os.environ.get("INPUT_ROOT", "").strip().lower()
           all_roots = ["vanilla", "apatch", "folkpatch", "ksu"]
+          aliases = {"bakasu": "ksu", "ksun": "ksu", "ksu-next": "ksu"}
 
-          if not root and target:
-              root = target
+          raw = target if target else (root or "vanilla")
+          picked = []
+          for tok in re.split(r"[\s,]+", raw.strip()):
+              if not tok:
+                  continue
+              tok = aliases.get(tok, tok)
+              if tok == "all":
+                  for r in all_roots:
+                      if r not in picked:
+                          picked.append(r)
+              elif tok in all_roots:
+                  if tok not in picked:
+                      picked.append(tok)
+              else:
+                  print(f"::error::Unknown flavor: {tok} (valid: {', '.join(all_roots)}, all)", file=sys.stderr)
+                  sys.exit(1)
 
-          if not root:
-              root = "vanilla"
+          if not picked:
+              picked = ["vanilla"]
 
-          if root in ("bakasu", "ksun", "ksu-next"):
-              root = "ksu"
-
-          if root == "all":
-              items = [{"root": r, "id": r} for r in all_roots]
-          else:
-              if root not in all_roots:
-                  root = "vanilla"
-              items = [{"root": root, "id": root}]
-
+          items = [{"root": r, "id": r} for r in picked]
           out = json.dumps(items)
-          print(f"matrix={out}")
+          multi = "true" if len(items) > 1 else "false"
+          print(f"matrix={out} multi={multi}")
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
-              f.write(f"matrix={out}\n")
+              f.write(f"matrix={out}\nmulti={multi}\n")
           '
 
-      - name: Create shared Gofile folder for root=all
+      - name: Create shared Gofile folder for multi-flavor builds
         id: gofolder
-        if: ${{ inputs.root == 'all' && github.event_name != 'pull_request' }}
+        if: ${{ steps.gen.outputs.multi == 'true' && github.event_name != 'pull_request' }}
         continue-on-error: true
         env:
           GOFILE_TOKEN: ${{ secrets.GOFILE_TOKEN }}
@@ -124,7 +132,7 @@ jobs:
             echo "folder=${folder}" >> "$GITHUB_OUTPUT"
             echo "link=https://gofile.io/d/${code}" >> "$GITHUB_OUTPUT"
             echo "::notice title=Gofile folder::https://gofile.io/d/${code}"
-            printf '### Gofile folder (root=all)\nhttps://gofile.io/d/%s\n' "${code}" >> "$GITHUB_STEP_SUMMARY"
+            printf '### Gofile folder\nhttps://gofile.io/d/%s\n' "${code}" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "::warning::Gofile folder creation failed; zips upload to root."
           fi
@@ -148,7 +156,7 @@ jobs:
       GOFILE_FOLDER_LINK: ${{ needs.matrix-prep.outputs.gofile_folder_link }}
       # Account token only for root=all shared folder; single-variant builds
       # upload anonymously to a temporary guest account/folder.
-      GOFILE_TOKEN: ${{ inputs.root == 'all' && secrets.GOFILE_TOKEN || '' }}
+      GOFILE_TOKEN: ${{ needs.matrix-prep.outputs.multi == 'true' && secrets.GOFILE_TOKEN || '' }}
 
     steps:
       - name: Checkout
@@ -269,7 +277,7 @@ jobs:
         if: github.event_name != 'pull_request'
         continue-on-error: true
         env:
-          GOFILE_TOKEN: ${{ inputs.root == 'all' && secrets.GOFILE_TOKEN || '' }}
+          GOFILE_TOKEN: ${{ needs.matrix-prep.outputs.multi == 'true' && secrets.GOFILE_TOKEN || '' }}
         run: |
           set -euo pipefail
           args=(-F "file=@${ZIP_PATH};type=application/zip")
@@ -509,7 +517,7 @@ jobs:
         if: github.event_name != 'pull_request'
         continue-on-error: true
         env:
-          GOFILE_TOKEN: ${{ inputs.root == 'all' && secrets.GOFILE_TOKEN || '' }}
+          GOFILE_TOKEN: ${{ needs.matrix-prep.outputs.multi == 'true' && secrets.GOFILE_TOKEN || '' }}
         run: |
           set -euo pipefail
           args=(-F "file=@${ZIP}.zip;type=application/zip")
