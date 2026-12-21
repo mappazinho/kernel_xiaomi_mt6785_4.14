@@ -24,33 +24,26 @@ body {
   padding:0 14px calc(116px + env(safe-area-inset-bottom));
 }
 
-/* ascii banner header */
+/* ascii banner header: drawn at 10px and scaled down, WebView won't render text under 8px */
 .ascii-field {
-  position:absolute; inset:0; margin:0; font:10px/11px var(--mono);
-  white-space:pre; color:#2E2E2E; overflow:hidden; pointer-events:none; user-select:none;
+  position:absolute; top:0; left:0; margin:0; font:10px/11px var(--mono); direction:ltr;
+  transform:scale(.4); transform-origin:0 0;
+  white-space:pre; color:#2E2E2E; pointer-events:none; user-select:none;
 }
-.ascii-field i { color:#5A5A5A; font-style:normal; }
-.ascii-field b { color:#9A9A9A; font-weight:400; }
-.ascii-field u { color:#D8D8D8; text-decoration:none; }
+.ascii-field i { color:#7A7A7A; font-style:normal; }
+.ascii-field b { color:#A8A8A8; font-weight:400; }
+.ascii-field u { color:#EDEDED; text-decoration:none; }
 header {
   position:relative; margin:0 -14px 16px;
-  padding:calc(12px + env(safe-area-inset-top)) 14px 16px;
-  border-bottom:1px solid var(--line);
-  background:var(--bg); overflow:hidden;
-  display:flex; align-items:stretch; justify-content:space-between; gap:10px;
-  min-height:116px;
+  height:calc(104px + env(safe-area-inset-top)); padding:env(safe-area-inset-top) 14px 0;
+  border-bottom:1px solid var(--line); overflow:hidden;
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
 }
-header::after {
-  content:''; position:absolute; inset:0; pointer-events:none;
-  background:linear-gradient(90deg, rgba(5,5,5,.96) 0%, rgba(5,5,5,.80) 40%, rgba(5,5,5,.15) 72%, rgba(5,5,5,.35) 100%);
-}
+header .ascii-field { top:env(safe-area-inset-top); }
 header > *:not(.ascii-field) { position:relative; z-index:1; }
-.brand { display:flex; flex-direction:column; gap:3px; line-height:1; }
-header .brand { align-self:flex-end; }
-.hero .brand { align-self:flex-start; }
-.brand .tag { font:400 10px/1 var(--mono); letter-spacing:.18em; text-transform:uppercase; color:var(--mut); }
-.brand .name { font:700 26px/.95 var(--mono); letter-spacing:.14em; color:var(--fg); text-transform:uppercase; }
-.lang { position:relative; display:flex; align-items:center; gap:5px; color:var(--soft); min-width:0; align-self:flex-start; }
+.brand { line-height:1; }
+.brand .name { display:block; font:700 26px/.95 var(--mono); letter-spacing:.14em; color:var(--fg); text-transform:uppercase; }
+.lang { position:relative; display:flex; align-items:center; gap:5px; color:var(--soft); min-width:0; }
 .lang svg { flex:none; width:16px; height:16px; stroke:currentColor; fill:none; stroke-width:1.6; }
 .lang select {
   field-sizing:content; width:auto; max-width:118px; min-height:32px;
@@ -278,15 +271,12 @@ input[aria-invalid=true] { border-color:var(--warn); }
 /* about hero banner */
 .hero {
   position:relative; margin:12px 0; padding:26px 16px; border:1px solid var(--line); border-radius:6px;
-  background:var(--bg); overflow:hidden; display:flex; flex-direction:column; gap:6px; min-height:144px; justify-content:flex-end;
+  background:var(--bg); overflow:hidden; display:flex; flex-direction:column; gap:8px; min-height:144px; justify-content:center;
 }
-.hero::after {
-  content:''; position:absolute; inset:0; pointer-events:none;
-  background:linear-gradient(90deg, rgba(5,5,5,.96) 0%, rgba(5,5,5,.78) 45%, rgba(5,5,5,.15) 85%);
-}
+[dir=rtl] .hero .ascii-field { left:100%; transform:scale(-.4,.4); }
 .hero > *:not(.ascii-field) { position:relative; z-index:1; }
 .hero .brand .name { font-size:32px; }
-.hero .sub { color:var(--mut); font:400 11px var(--mono); letter-spacing:.08em; }
+.hero .sub { margin-top:0; padding-top:0; border:0; color:var(--mut); font:400 11px var(--mono); letter-spacing:.08em; }
 .credits h3 { font:400 10px var(--mono); letter-spacing:.16em; text-transform:uppercase; color:var(--mut); margin:14px 0 4px; }
 .credits h3:first-child { margin-top:0; }
 .credit { display:flex; justify-content:space-between; align-items:center; gap:10px; min-height:42px; font-size:13px; }
@@ -320,7 +310,6 @@ label { cursor:pointer; }
 <body>
 <template id="brand_t">
   <div class="brand" role="img" aria-label="Ultima kernel">
-    <span class="tag">[ begonia // mt6785 ]</span>
     <b class="name">ULTIMA</b>
   </div>
 </template>
@@ -741,49 +730,36 @@ const OC_MHZ = [806, 850, 900];
 const ocLevel = v => v === 'Y' ? 1 : v === 'N' ? 0 : Math.max(0, Math.min(2, parseInt(v, 10) || 0));
 let seq = 0;
 
-// ---- procedural ASCII ringed planet field adapted from ultima-banner.html (rendered once)
-function renderAscii(el, cols, rows, planetX, planetY, rad) {
-  const A = 0.55, ramp = ' .,:-=+*#%@', tag = ['', 'i', 'b', 'u'];
+// ---- ASCII Saturn from the Ultima banner; w, h, the centre (cx, cy) and the radius are in CSS px
+function renderAscii(el, w, h, cx, cy, radius) {
+  const CW = 6.12 * .4, CH = 11 * .4, cols = Math.ceil(w / CW), rows = Math.ceil(h / CH), ramp = '.,:-=+*#%@', tag = ['', 'i', 'b', 'u'];
   let s = 7; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-  const g = Array.from({ length: rows }, () => Array(cols).fill(null));
-  const put = (x, y, ch, t) => { if (x >= 0 && x < cols && y >= 0 && y < rows) g[y][x] = [ch, t || 0]; };
-  const shade = v => ramp[Math.max(0, Math.min(ramp.length - 1, Math.floor(v * ramp.length)))];
-  const px = cols * planetX, py = rows * planetY, R = rows * rad;
-  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-    const d = Math.hypot((x - px) * A, y - py) / rows, glow = Math.max(0, 0.42 - d) * 0.35;
-    const band = 0.05 * Math.max(0, Math.sin(x * 0.09 + y * 0.45));
-    const v = glow + band + (rnd() - 0.5) * 0.04;
-    put(x, y, v > 0.07 ? shade(v * 0.9) : (rnd() < 0.025 ? '.' : ' '));
+  const cell = (v, t) => `<${tag[t]}>${ramp[Math.max(0, Math.min(9, Math.floor(v * 10)))]}</${tag[t]}>`;
+  const tilt = -0.3, inc = 0.2, ct = Math.cos(tilt), st = Math.sin(tilt);
+  let out = '';
+  for (let y = 0; y < rows; y++, out += '\n') for (let x = 0; x < cols; x++) {
+    const dx = ((x + .5) * CW - cx) / radius, dy = ((y + .5) * CH - cy) / radius, d = Math.hypot(dx, dy);
+    const u = dx * ct + dy * st, v = -dx * st + dy * ct, rr = Math.hypot(u, v / inc), grain = rnd();
+    if (rr > 1.35 && rr < 2.1 && (v > 0 || d >= 1)) {
+      out += rr > 1.72 && rr < 1.82 ? ' ' : cell(rr < 1.77 ? .55 : .42, v > 0 ? 2 : 1);
+    } else if (d < 1) {
+      // dark gaps on both sides of the ring where it crosses in front
+      const gap = v > 0 && rr > 1.1 && rr < 2.4, lit = Math.max(0, -.42 * dx - .2 * dy + .88 * Math.sqrt(1 - d * d));
+      const val = .3 + .68 * lit + .06 * Math.sin(v * 11);
+      out += gap ? ' ' : cell(val, val > .74 ? 3 : val > .5 ? 2 : 1);
+    } else out += grain < .012 ? '.' : ' ';
   }
-  const tilt = -0.28, inc = 0.24, ct = Math.cos(tilt), st = Math.sin(tilt);
-  for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
-    const dx = (x - px) * A / R, dy = (y - py) / R, d = Math.hypot(dx, dy);
-    const u = dx * ct + dy * st, v = -dx * st + dy * ct, rr = Math.hypot(u, v / inc);
-    const onRing = rr > 1.24 && rr < 1.98 && !(rr > 1.56 && rr < 1.65), front = v > 0;
-    if (d < 1 && !(onRing && front)) {
-      const z = Math.sqrt(1 - d * d), lit = Math.max(0, -0.5 * dx - 0.45 * dy + 0.74 * z);
-      const val = 0.22 + 0.78 * Math.pow(lit, 1.1) + 0.1 * Math.sin(v * 9.5), rim = d > 0.92;
-      put(x, y, rim ? '#' : shade(val), rim ? 2 : val > 0.68 ? 3 : val > 0.4 ? 2 : 1);
-    } else if (onRing && (front || d >= 1)) {
-      const val = 0.3 + 0.36 * (1 - Math.abs(rr - 1.45) / 0.62) + (rnd() - 0.5) * 0.08;
-      put(x, y, shade(val), front ? 2 : 1);
-    }
-  }
-  // low horizon ridges
-  const layers = [[0.76, 1.4, 0.09, 1.2, 0.28, 0], [0.87, 1.2, 0.13, 2.7, 0.48, 1]];
-  layers.forEach(([base, amp, f, ph, dens, t]) => {
-    for (let x = 0; x < cols; x++) {
-      const top = Math.round(rows * base - amp * (0.6 * Math.sin(x * f + ph) + 0.4 * Math.sin(x * f * 2.2 + ph)));
-      for (let y = top; y < rows; y++) {
-        const val = dens - (y - top) / rows * 0.7 + (rnd() - 0.5) * 0.08;
-        if (val > 0.08) put(x, y, shade(val), t);
-      }
-    }
-  });
-  el.innerHTML = g.map(r => r.map(([c, t]) => t ? `<${tag[t]}>${c}</${tag[t]}>` : c).join('')).join('\n');
+  el.innerHTML = out;
 }
-renderAscii(document.querySelector('[data-ascii="hdr"]'), 72, 11, 0.72, 0.68, 0.34);
-renderAscii(document.querySelector('[data-ascii="hero"]'), 68, 14, 0.77, 0.44, 0.28);
+function drawSky() {
+  const w = document.documentElement.clientWidth;
+  // the header planet sits midway between the title and the language picker, whichever side they are on
+  const [a, b] = [document.querySelector('header .brand'), document.querySelector('.lang')].map(e => e.getBoundingClientRect()).sort((p, q) => p.left - q.left);
+  renderAscii(document.querySelector('[data-ascii="hdr"]'), w, 104, (a.right + b.left) / 2, 52, 27);
+  renderAscii(document.querySelector('[data-ascii="hero"]'), w - 30, 144, w - 30 - 102, 72, 44);
+}
+document.fonts.ready.then(drawSky);
+addEventListener('resize', drawSky);
 
 // ---- languages: lang/<code>.json maps the English text to the translation; anything missing stays English
 const LANGS = { en: 'English', ar: 'العربية', id: 'Bahasa Indonesia', fil: 'Filipino', zh: '简体中文', ja: '日本語', hi: 'हिन्दी', fa: 'فارسی' };
@@ -810,6 +786,7 @@ async function setLang(l) {
   for (const [n, k, a, b] of texts) n.data = a + T(k) + b;
   for (const [e, a, k] of attrs) e.setAttribute(a, T(k));
   $('lang').value = l;
+  drawSky();
 }
 const $ = id => document.getElementById(id);
 
