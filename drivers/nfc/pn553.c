@@ -1725,10 +1725,6 @@ static int pn544_probe(struct i2c_client *client,
 		dev_err(&client->dev, "request_irq failed\n");
 		goto err_request_irq_failed;
 	}
-	ret = enable_irq_wake(client->irq);
-	if (ret) {
-		dev_err(&client->dev, "enable_irq_wake failed\n");
-	}
 	pn544_disable_irq(g_pn544_dev);
 	device_init_wakeup(&client->dev, true);
 	device_set_wakeup_capable(&client->dev, true);
@@ -1823,7 +1819,8 @@ static int nqx_suspend(struct device *device)
 	struct i2c_client *client = to_i2c_client(device);
 	struct pn544_dev *pn544_dev = i2c_get_clientdata(client);
 
-	if (device_may_wakeup(&client->dev) && pn544_dev->irq_enabled) {
+	/* the freezer clears irq_enabled, so go by NFC power */
+	if (device_may_wakeup(&client->dev) && pn544_dev->nfc_ven_enabled) {
 		if (!enable_irq_wake(client->irq))
 			pn544_dev->irq_wake_up = true;
 	}
