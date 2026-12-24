@@ -1819,8 +1819,8 @@ static int nqx_suspend(struct device *device)
 	struct i2c_client *client = to_i2c_client(device);
 	struct pn544_dev *pn544_dev = i2c_get_clientdata(client);
 
-	/* the freezer clears irq_enabled, so go by NFC power */
-	if (device_may_wakeup(&client->dev) && pn544_dev->nfc_ven_enabled) {
+	/* the HAL never powers the chip off, so go by whether it holds the device open */
+	if (device_may_wakeup(&client->dev) && (pn544_dev->state_flags & P544_FLAG_NFC_ON)) {
 		if (!enable_irq_wake(client->irq))
 			pn544_dev->irq_wake_up = true;
 	}
