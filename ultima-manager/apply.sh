@@ -23,6 +23,8 @@ for k in chg_ext force_18w; do
 	setp $k "${v:-0}"
 done
 
+lowv
+
 # 20% or less: stock GPU speed, slower CPU; heavy = battery mode
 LOW=${LOWF:-/dev/poxa_low}	# the manager shows it
 prof=$(get profile)

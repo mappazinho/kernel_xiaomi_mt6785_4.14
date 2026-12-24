@@ -9,3 +9,5 @@ if [ -f "$D/oc_trial" ]; then
 	rm -f "$D/oc_trial" "$D/oc_ok"
 	echo "$(date '+%F %T') GPU overclock reset to stock 806 MHz: the phone restarted within 2 minutes of raising it" >> "$D/failsafe"
 fi
+# before Android starts: booting is a heavy load
+lowv >/dev/null

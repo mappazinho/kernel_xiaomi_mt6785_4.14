@@ -171,7 +171,7 @@ nav .thumb { border-radius:4px; }
 .thumb.go { transition:transform .26s var(--out), width .26s var(--out), height .26s var(--out); }
 button { transition:transform .14s var(--out), color .18s, background .18s; cursor:pointer; }
 button:active:not(:disabled) { transform:scale(.96); transition-duration:.06s; }
-#oc_d, #chg_d, #f18_d, #fl_d, #pf_d, #ufs_d, #oc_held, #oc_low, #bt_d, #g_fixed, #g_adapt, .unstable, .confirm, .test, #app_pick, #app_edit, #app_d { animation:drop .2s var(--out); }
+#oc_d, #chg_d, #f18_d, #fl_d, #pf_d, #ufs_d, #oc_held, #oc_low, #bt_d, #lv_d, #g_fixed, #g_adapt, .unstable, .confirm, .test, #app_pick, #app_edit, #app_d { animation:drop .2s var(--out); }
 .seg.two { grid-template-columns:1fr 1fr; }
 .seg.four { grid-template-columns:repeat(4,1fr); margin:0 0 12px; background:var(--card); }
 .seg.four button { text-transform:uppercase; font-size:10.5px; letter-spacing:.06em; min-width:0; }
@@ -505,12 +505,31 @@ label { cursor:pointer; }
         • CPU up to 1.8 GHz, GPU up to 806 MHz. Performance mode waits too.<br>
         • Normal speed comes back while charging, or above 20%.<br>
         • A low or worn battery can't always deliver enough power for full speed, and the phone then freezes or turns off.<br>
-        • The kernel's own protection at very low voltage stays on either way.</div>
+        • The kernel's own protection at very low voltage has its own switch below.</div>
       <div class="seg two" id="bt_seg" role="radiogroup" aria-labelledby="bt_t">
         <button role="radio" data-v="0">Off</button><button role="radio" data-v="1">On</button>
       </div>
       <div class="sub" id="bh_box">
         <div class="row"><label for="bat_heavy"><b>Slow down more</b><span class="d" style="display:block;margin-top:2px">Uses Battery mode at 20% or less: CPU about 1.65 GHz, GPU 648 MHz.</span></label><input type="checkbox" id="bat_heavy"></div>
+      </div>
+    </div>
+    <div class="na">This switch needs a newer kernel.</div>
+  </div>
+
+  <div class="card" id="c_lowv">
+    <div class="ctl">
+      <div class="row">
+        <div class="grow">
+          <span class="st" id="lv_t">Ignore low-voltage warnings</span>
+          <button class="info" id="lv_i" aria-label="About ignoring low-voltage warnings" aria-expanded="false" aria-controls="lv_d"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg></button>
+        </div>
+      </div>
+      <div class="d">Only for very worn batteries that make the phone freeze. Try the slowdown above first.</div>
+      <div class="d hide" id="lv_d">
+        • When the battery voltage drops too low, the kernel suddenly cuts the CPU and GPU speed. A very worn battery sets this off again and again, which can freeze the phone.<br>
+        • With this on, the kernel ignores those drops. The phone can then turn off without warning.</div>
+      <div class="seg two" id="lv_seg" role="radiogroup" aria-labelledby="lv_t">
+        <button role="radio" data-v="0">Off</button><button role="radio" data-v="1">On</button>
       </div>
     </div>
     <div class="na">This switch needs a newer kernel.</div>
@@ -722,8 +741,8 @@ const PST = MOD + '/bin/pstool';
 const D = '/data/adb/poxa';
 const P = '/sys/module/ultima/parameters';
 const DEMO = typeof ksu === 'undefined';
-const DEF = { profile: '1', gpu_oc: '0', ps_mode: '0', ps_fixed_near: '160', ps_fixed_far: '148', ps_near_margin: '25', ps_far_margin: '12', ps_floor: '0', ps_min: '0', ps_max: '0', chg_ext: '0', force_18w: '0', freeze_log: '0', bat_throttle: '1', bat_heavy: '0' };
-const NAME = { profile: 'the power mode', gpu_oc: 'GPU overclock', ps_mode: 'proximity', ps_fixed_near: 'proximity', ps_fixed_far: 'proximity', ps_near_margin: 'proximity', ps_far_margin: 'proximity', ps_floor: 'proximity floor', chg_ext: 'extended charging limits', force_18w: 'forced 18 W charging' };
+const DEF = { profile: '1', gpu_oc: '0', ps_mode: '0', ps_fixed_near: '160', ps_fixed_far: '148', ps_near_margin: '25', ps_far_margin: '12', ps_floor: '0', ps_min: '0', ps_max: '0', chg_ext: '0', force_18w: '0', freeze_log: '0', bat_throttle: '1', bat_heavy: '0', lowv_ignore: '0' };
+const NAME = { profile: 'the power mode', gpu_oc: 'GPU overclock', ps_mode: 'proximity', ps_fixed_near: 'proximity', ps_fixed_far: 'proximity', ps_near_margin: 'proximity', ps_far_margin: 'proximity', ps_floor: 'proximity floor', chg_ext: 'extended charging limits', force_18w: 'forced 18 W charging', lowv_ignore: 'low-voltage warnings' };
 const PS_KEYS = ['ps_min', 'ps_max', 'ps_fixed_near', 'ps_fixed_far', 'ps_near_margin', 'ps_far_margin'];
 const OC_MHZ = [806, 850, 900];
 // new kernels report the level 0/1/2, older ones Y/N
@@ -1086,7 +1105,7 @@ const msg = (t, bad) => {
   clearTimeout(msgT); if (!bad && !t.endsWith('…')) msgT = setTimeout(() => $('msg').textContent = '', 6000);
 };
 
-for (const [b, d] of [['pf_i', 'pf_d'], ['app_i', 'app_d'], ['oc_i', 'oc_d'], ['chg_i', 'chg_d'], ['f18_i', 'f18_d'], ['ufs_i', 'ufs_d'], ['fl_i', 'fl_d'], ['bt_i', 'bt_d']]) $(b).onclick = e => {
+for (const [b, d] of [['pf_i', 'pf_d'], ['app_i', 'app_d'], ['oc_i', 'oc_d'], ['chg_i', 'chg_d'], ['f18_i', 'f18_d'], ['ufs_i', 'ufs_d'], ['fl_i', 'fl_d'], ['bt_i', 'bt_d'], ['lv_i', 'lv_d']]) $(b).onclick = e => {
   const open = $(d).classList.toggle('hide') === false;
   e.currentTarget.setAttribute('aria-expanded', open);
 };
@@ -1161,7 +1180,7 @@ async function load() {
     `cat /proc/version; echo @; cat ${D}/settings 2>/dev/null; echo @; ` +
     `for f in gpu_oc ps_mode ps_floor chg_ext force_18w gpu_save; do [ -e ${P}/$f ] && echo $f=$(cat ${P}/$f); done; ` +
     `t=$(stat -c %Y ${D}/oc_trial 2>/dev/null) && echo trial=$(($(date +%s) - t)); ` +
-    `[ -e /dev/poxa_low ] && echo low=1; [ -x ${PST} ] && echo pstool=1; echo @; cat ${D}/failsafe 2>/dev/null; echo @; ` +
+    `for f in /sys/bus/platform/devices/*/low_battery_protect_stop; do [ -e $f ] && echo lowv_ignore=$(cat $f); done; [ -e /dev/poxa_low ] && echo low=1; [ -x ${PST} ] && echo pstool=1; echo @; cat ${D}/failsafe 2>/dev/null; echo @; ` +
     `{ echo 2 > /proc/ufs_debug && cat /proc/ufs_debug | grep offset; } 2>/dev/null; echo chip=$(cat /sys/block/sda/device/vendor /sys/block/sda/device/model 2>/dev/null); echo @; cat ${MOD}/module.prop; echo @; cat ${D}/apps 2>/dev/null; echo @; cat ${D}/lang 2>/dev/null; echo @; sh ${MOD}/freeze.sh list; true`);
   const parts = (r.out + '\n').split('@\n');
   if (r.errno || parts.length < 9) { rootView(false, (r.err || '').trim() || (r.errno ? 'error ' + r.errno : T('no output'))); return false; }
@@ -1191,6 +1210,7 @@ async function load() {
   $('c_chg_ext').classList.toggle('off', !('chg_ext' in live));
   $('c_force_18w').classList.toggle('off', !('force_18w' in live));
   $('c_bat_throttle').classList.toggle('off', !('gpu_save' in live));
+  $('c_lowv').classList.toggle('off', !('lowv_ignore' in live));
   pfView();
   chgView();
   freezeView(frTxt);
@@ -1339,7 +1359,8 @@ $('app_del').onclick = () => { const n = { ...rules }; delete n[editing]; appsSa
 const CHG = [['chg_seg', 'chg_ext', 'Extended charging limits on.', 'Stock charging limits.'],
   ['f18_seg', 'force_18w', 'Force 18 W on. A connected charger follows within 10 seconds.', 'Force 18 W off.'],
   ['fl_seg', 'freeze_log', 'Freeze logger on.', 'Freeze logger off.'],
-  ['bt_seg', 'bat_throttle', 'Low battery slowdown on.', 'Low battery slowdown off.']];
+  ['bt_seg', 'bat_throttle', 'Low battery slowdown on.', 'Low battery slowdown off.'],
+  ['lv_seg', 'lowv_ignore', 'Low-voltage warnings are ignored.', 'Low-voltage warnings work again.']];
 function chgView() {
   for (const [seg, key] of CHG) document.querySelectorAll(`#${seg} button`).forEach(b => { const on = b.dataset.v === (saved[key] === '1' ? '1' : '0'); b.classList.toggle('on', on); b.setAttribute('aria-checked', on); });
   lowView();
@@ -1351,7 +1372,8 @@ function lowView() {
 }
 $('bat_heavy').onchange = e => commit({ bat_heavy: e.target.checked ? '1' : '0' }, T(e.target.checked ? 'Slows down more at 20%.' : 'Back to the normal slowdown.'));
 const RISKY = {
-  bat_throttle: ['0', 'c_bat_throttle', 'Turn the slowdown off?', 'The phone then asks for full speed, GPU overclock included, down to 0%. A worn battery may not keep up, and the phone can freeze or turn off.', 'Turn off'] };
+  bat_throttle: ['0', 'c_bat_throttle', 'Turn the slowdown off?', 'The phone then asks for full speed, GPU overclock included, down to 0%. A worn battery may not keep up, and the phone can freeze or turn off.', 'Turn off'],
+  lowv_ignore: ['1', 'c_lowv', 'Ignore the warnings?', 'The phone can then turn off without warning, and unsaved work is lost. Only use this if a very worn battery makes the phone freeze.', 'Ignore'] };
 for (const [seg, key, on, off] of CHG) document.querySelectorAll(`#${seg} button`).forEach(b => b.onclick = () => {
   $('oc_confirm').classList.add('hide');
   if (b.dataset.v === saved[key]) return;
@@ -1596,7 +1618,7 @@ function demo(cmd) {
   }
   if (cmd.startsWith('cat /proc/version')) return 'Linux version 4.14.357-Ultima-g95b0aba55 (runner@ci) (clang version 18.0.0) #1 SMP PREEMPT Sun Dec 20 14:20:11 UTC 2026\n@\n' +
     `gpu_oc=${demoOc}\nps_mode=${demoMode}\nps_fixed_near=160\nps_fixed_far=148\nps_near_margin=25\nps_far_margin=12\nps_floor=0\nchg_ext=0\nforce_18w=0\nfreeze_log=1\nbat_throttle=1\nbat_heavy=0\n@\n` +
-    `gpu_oc=${demoOc}\nps_mode=2\nps_floor=137\nchg_ext=N\nforce_18w=N\ngpu_save=N\n${location.search.includes('low') ? 'low=1\n' : ''}trial=18\npstool=1\n@\n@\n[offset 0x02]: bPreEOLInfo = 0x1\n[offset 0x03]: bDeviceLifeTimeEstA = 0x2\n[offset 0x04]: bDeviceLifeTimeEstB = 0x1\nchip=SKhynix H9HQ53AECMMDAR\n@\nid=poxasuzaku\nversion=v7\nbuilddate=20 Dec 2026\n@\ncom.mobile.legends profile=2 gpu_oc=1 chg_ext=1 ps_mode=3\norg.telegram.messenger profile=0 gpu_oc=0\n@\n${(/lang=(\w+)/.exec(location.search) || [])[1] || ''}\n@\n1797486120-forced-12-3214000\n1797399300-off-9-3108000\n1797380000-freeze-31-3702000\n`;
+    `gpu_oc=${demoOc}\nps_mode=2\nps_floor=137\nchg_ext=N\nforce_18w=N\ngpu_save=N\nlowv_ignore=0\n${location.search.includes('low') ? 'low=1\n' : ''}trial=18\npstool=1\n@\n@\n[offset 0x02]: bPreEOLInfo = 0x1\n[offset 0x03]: bDeviceLifeTimeEstA = 0x2\n[offset 0x04]: bDeviceLifeTimeEstB = 0x1\nchip=SKhynix H9HQ53AECMMDAR\n@\nid=poxasuzaku\nversion=v7\nbuilddate=20 Dec 2026\n@\ncom.mobile.legends profile=2 gpu_oc=1 chg_ext=1 ps_mode=3\norg.telegram.messenger profile=0 gpu_oc=0\n@\n${(/lang=(\w+)/.exec(location.search) || [])[1] || ''}\n@\n1797486120-forced-12-3214000\n1797399300-off-9-3108000\n1797380000-freeze-31-3702000\n`;
   if (cmd.includes('query-activities')) return 'package:com.mobile.legends\npackage:org.telegram.messenger\npackage:com.discord\n@\n2 activities found:\n  Activity #0:\n    com.android.camera/.Camera\n    com.android.settings/com.android.settings.MiuiSettings\n';
   if (cmd.includes('apply.sh')) return 'ok ps_mode\nok gpu_oc\n';
   if (cmd.includes('pstool read')) return String(Math.round(140 + 30 * Math.max(0, Math.sin(Date.now() / 700)))) + '\n';

@@ -2,7 +2,7 @@
 D=/data/adb/poxa
 CONF=$D/settings
 P=/sys/module/ultima/parameters
-KEYS="profile gpu_oc ps_mode ps_fixed_near ps_fixed_far ps_near_margin ps_far_margin ps_floor chg_ext force_18w freeze_log bat_throttle bat_heavy"
+KEYS="profile gpu_oc ps_mode ps_fixed_near ps_fixed_far ps_near_margin ps_far_margin ps_floor chg_ext force_18w freeze_log bat_throttle bat_heavy lowv_ignore"
 
 # OVR: an app's own "key=value ..." from apps.sh, goes before the settings file
 get() {
@@ -29,7 +29,20 @@ force_18w=0
 freeze_log=0
 bat_throttle=1
 bat_heavy=0
+lowv_ignore=0
 EOT
+}
+
+# 1 = ignore the PMIC's low-voltage warnings, for very worn batteries
+lowv() {
+	v=$(get lowv_ignore)
+	[ "$v" = 1 ] || v=0
+	for f in ${LOWV:-/sys/bus/platform/devices}/*/low_battery_protect_stop; do
+		[ -e "$f" ] || continue
+		# lift a limit already in force: the kernel can't once it ignores the warnings
+		[ $v = 1 ] && [ "$(cat "$f")" = 0 ] && echo 0 > "${f%stop}ut"
+		echo $v > "$f" 2>/dev/null && echo "ok lowv_ignore" || echo "fail lowv_ignore"
+	done
 }
 
 # 20% or less and not charging; read, not cat: apps.sh asks every 2 s
