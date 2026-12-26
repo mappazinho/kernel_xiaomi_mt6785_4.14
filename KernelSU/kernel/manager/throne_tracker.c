@@ -159,7 +159,6 @@ FILLDIR_RETURN_TYPE my_actor(struct dir_context *ctx, const char *name,
 		if ((namelen == 8) && (strncmp(name, "base.apk", namelen) == 0)) {
 			if (maybe_manager_apk_dir(my_ctx->parent_dir)) {
 				snprintf((char *)my_ctx->private_data, DATA_PATH_LEN, "%s/%.*s", my_ctx->parent_dir, namelen, name);
-				strcpy(cached_manager_apk_path, (char *)my_ctx->private_data);
 			}
 			return FILLDIR_ACTOR_STOP;
 		}
@@ -243,6 +242,8 @@ void search_manager(const char *path, int depth, struct list_head *uid_data)
 				goto skip_iterate;
 
 			stop = 1;
+			// only the real manager: another app's path here blocks every later search
+			strscpy(cached_manager_apk_path, candidate_path, DATA_PATH_LEN);
 			crown_manager(candidate_path, uid_data);
 
 		skip_iterate:
