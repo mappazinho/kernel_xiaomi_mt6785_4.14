@@ -755,6 +755,8 @@ static void fts_irq_read_report(void)
 
 static irqreturn_t fts_irq_handler(int irq, void *data)
 {
+	if (fts_data->suspended)
+		wait_for_completion_timeout(&fts_data->pm_done, msecs_to_jiffies(700));
 	fts_irq_read_report();
 	return IRQ_HANDLED;
 }
@@ -1759,6 +1761,8 @@ static int fts_ts_probe_entry(struct fts_ts_data *ts_data)
 	spin_lock_init(&ts_data->irq_lock);
 	mutex_init(&ts_data->report_mutex);
 	mutex_init(&ts_data->bus_lock);
+	init_completion(&ts_data->pm_done);
+	complete_all(&ts_data->pm_done);
 
 	/* Init communication interface */
 	ret = fts_bus_init(ts_data);
@@ -2164,12 +2168,30 @@ static const struct of_device_id fts_dt_match[] = {
 };
 MODULE_DEVICE_TABLE(of, fts_dt_match);
 
+/* The SPI bus is off during system sleep: the IRQ thread waits for it */
+static int fts_pm_prepare(struct device *dev)
+{
+	reinit_completion(&fts_data->pm_done);
+	return 0;
+}
+
+static void fts_pm_complete(struct device *dev)
+{
+	complete_all(&fts_data->pm_done);
+}
+
+static const struct dev_pm_ops fts_pm_ops = {
+	.prepare = fts_pm_prepare,
+	.complete = fts_pm_complete,
+};
+
 static struct platform_driver fts_ts_driver = {
 	.probe = fts_ts_probe,
 	.remove = fts_ts_remove,
 	.driver = {
 		.name = FTS_DRIVER_NAME,
 		.owner = THIS_MODULE,
+		.pm = &fts_pm_ops,
 		.of_match_table = of_match_ptr(fts_dt_match),
 	},
 	.id_table = fts_ts_id,

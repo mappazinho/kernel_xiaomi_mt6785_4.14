@@ -180,6 +180,7 @@ struct nvt_ts_data {
 	void *testdata;
 #endif
 	int db_wakeup;
+	struct completion pm_done;
 	u8 lockdown_info[NVT_LOCKDOWN_SIZE];
 	uint32_t config_array_size;
 	struct nvt_config_info *config_array;

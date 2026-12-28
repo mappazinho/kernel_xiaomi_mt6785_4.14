@@ -1401,6 +1401,7 @@ static irqreturn_t nvt_ts_work_func(int irq, void *data)
 #if WAKEUP_GESTURE
 	if (bTouchIsAwake == 0) {
 		pm_wakeup_event(&ts->input_dev->dev, 5000);
+		wait_for_completion_timeout(&ts->pm_done, msecs_to_jiffies(700));
 	}
 #endif
 
@@ -2300,6 +2301,8 @@ static int32_t nvt_ts_probe(struct platform_device *pdev)
 
 	mutex_init(&ts->lock);
 	mutex_init(&ts->xbuf_lock);
+	init_completion(&ts->pm_done);
+	complete_all(&ts->pm_done);
 
 	//---eng reset before TP_RESX high
 	nvt_eng_reset();
@@ -3024,6 +3027,23 @@ static struct of_device_id nvt_match_table[] = {
 };
 #endif
 
+/* The SPI bus is off during system sleep: the IRQ thread waits for it */
+static int nvt_pm_prepare(struct device *dev)
+{
+	reinit_completion(&ts->pm_done);
+	return 0;
+}
+
+static void nvt_pm_complete(struct device *dev)
+{
+	complete_all(&ts->pm_done);
+}
+
+static const struct dev_pm_ops nvt_pm_ops = {
+	.prepare = nvt_pm_prepare,
+	.complete = nvt_pm_complete,
+};
+
 static struct platform_driver nvt_driver = {
 	.probe		= nvt_ts_probe,
 	.remove		= nvt_ts_remove,
@@ -3032,6 +3052,7 @@ static struct platform_driver nvt_driver = {
 	.driver = {
 		.name	= NVT_SPI_NAME,
 		.owner	= THIS_MODULE,
+		.pm	= &nvt_pm_ops,
 #ifdef CONFIG_OF
 		.of_match_table = nvt_match_table,
 #endif

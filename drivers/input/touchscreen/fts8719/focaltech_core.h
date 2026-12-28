@@ -207,6 +207,7 @@ struct fts_ts_data {
 	void *proc_test_data;
 #endif
 	int db_wakeup;
+	struct completion pm_done;
 	u8 lockdown_info[FTS_LOCKDOWN_SIZE];
 	struct attribute_group *attrs;
 };
